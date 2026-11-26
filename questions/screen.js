@@ -75,5 +75,17 @@ module.exports = [
   { t: 'tot', q: 'Is this a Beyoncé song or a Taylor Swift song?', o: ['Beyoncé', 'Taylor Swift'], w: [['Halo', 0], ['Delicate', 1], ['Formation', 0], ['Enchanted', 1], ['Irreplaceable', 0], ['Cruel Summer', 1], ['Cuff It', 0], ['August', 1]] },
   { t: 'tot', q: 'Is this a Tarantino film or a Scorsese film?', o: ['Tarantino', 'Scorsese'], w: [['Django Unchained', 0], ['Casino', 1], ['Jackie Brown', 0], ['The Departed', 1], ['Death Proof', 0], ['Silence', 1], ['The Hateful Eight', 0], ['Hugo', 1]] },
   { t: 'tot', q: 'Is this band’s lead singer named Chris or Dave?', o: ['Chris', 'Dave'], w: [['Coldplay', 0], ['Foo Fighters', 1], ['Soundgarden', 0], ['Megadeth', 1], ['The Black Crowes', 0], ['Depeche Mode', 1], ['Audioslave', 0], ['Dave Matthews Band', 1]] },
-  { t: 'tot', q: 'Oscar-winning actor or Oscar-winning director (never both)?', o: ['Actor', 'Director'], w: [['Denzel Washington', 0], ['Steven Spielberg', 1], ['Cate Blanchett', 0], ['Bong Joon-ho', 1], ['Joaquin Phoenix', 0], ['Kathryn Bigelow', 1], ['Halle Berry', 0], ['Martin Scorsese', 1]] }
+  { t: 'tot', q: 'Oscar-winning actor or Oscar-winning director (never both)?', o: ['Actor', 'Director'], w: [['Denzel Washington', 0], ['Steven Spielberg', 1], ['Cate Blanchett', 0], ['Bong Joon-ho', 1], ['Joaquin Phoenix', 0], ['Kathryn Bigelow', 1], ['Halle Berry', 0], ['Martin Scorsese', 1]] },
+
+  // ---- added in 1.3 (Thanksgiving 2026)
+  { t: 'mc', q: "Who is the voice of Woody in “Toy Story”?", a: ["Tom Hanks", "Tim Allen", "Billy Crystal", "Robin Williams"], h: "Run, Forrest, run." },
+  { t: 'mc', q: "Which film won the very first Oscar for Best Animated Feature?", a: ["Shrek", "Monsters, Inc.", "Toy Story", "Finding Nemo"], h: "An ogre." },
+  { t: 'mc', q: "In the 1939 movie “The Wizard of Oz,” what color are Dorothy’s slippers?", a: ["Ruby red", "Silver", "Gold", "Emerald green"], h: "They were silver in the book." },
+  { t: 'mc', q: "Which band recorded “Hotel California”?", a: ["Eagles", "Fleetwood Mac", "The Doors", "Lynyrd Skynyrd"], h: "You can check out any time you like." },
+  { t: 'mc', q: "What is the name of the bar in “The Simpsons”?", a: ["Moe’s Tavern", "The Drunken Clam", "Paddy’s Pub", "MacLaren’s"], h: "The owner answers prank calls." },
+  { t: 'mc', q: "Which show is set at the Dunder Mifflin Paper Company?", a: ["The Office", "Parks and Recreation", "Superstore", "30 Rock"], h: "Scranton." },
+  { t: 'mc', q: "Who made “Respect” a number-one hit in 1967?", a: ["Aretha Franklin", "Diana Ross", "Tina Turner", "Etta James"], h: "R-E-S-P-E-C-T." },
+  { t: 'double', q: "Which two of these are official Disney princesses?", a: ["Mulan", "Tiana", "Fiona", "Anastasia"], h: "Fiona is DreamWorks; Anastasia started at Fox." },
+  { t: 'hidden', q: "What is the cowboy in “Toy Story” called?", a: ["Woody", "Buzz", "Jessie", "Andy", "Rex", "Slinky", "Hamm", "Bullseye"] },
+  { t: 'list', q: "Name five of the Seven Dwarfs.", a: [["Doc"], ["Grumpy"], ["Happy"], ["Sleepy"], ["Bashful"], ["Sneezy"], ["Dopey"]], n: 5, h: "Two start with S, two with D." }
 ];

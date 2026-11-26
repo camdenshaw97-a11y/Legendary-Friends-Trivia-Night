@@ -65,5 +65,17 @@ module.exports = [
   { t: 'tot', q: 'Is this cheese from France or Italy?', o: ['France', 'Italy'], w: [['Comté', 0], ['Pecorino', 1], ['Camembert', 0], ['Taleggio', 1], ['Reblochon', 0], ['Asiago', 1], ['Époisses', 0], ['Gorgonzola', 1]] },
   { t: 'tot', q: 'Is it a cocktail or a dance?', o: ['Cocktail', 'Dance'], w: [['Sidecar', 0], ['Pasodoble', 1], ['Negroni', 0], ['Lindy hop', 1], ['Sazerac', 0], ['Charleston', 1], ['Bellini', 0], ['Jive', 1]] },
   { t: 'tot', q: 'Is this a real Ben & Jerry’s flavor or made up?', o: ['Real', 'Made up'], w: [['Chunky Monkey', 0], ['Caramel Coma', 1], ['Phish Food', 0], ['Pecan Panic', 1], ['Cherry Garcia', 0], ['Mint Condition', 1], ['Half Baked', 0], ['Fudge Fiasco', 1]] },
-  { t: 'tot', q: 'Vegetable or fruit, botanically?', o: ['Vegetable', 'Fruit'], w: [['Pumpkin', 1], ['Celery', 0], ['Pea pod', 1], ['Spinach', 0], ['Zucchini', 1], ['Asparagus', 0], ['Okra', 1], ['Beet', 0]] }
+  { t: 'tot', q: 'Vegetable or fruit, botanically?', o: ['Vegetable', 'Fruit'], w: [['Pumpkin', 1], ['Celery', 0], ['Pea pod', 1], ['Spinach', 0], ['Zucchini', 1], ['Asparagus', 0], ['Okra', 1], ['Beet', 0]] },
+
+  // ---- added in 1.3 (Thanksgiving 2026)
+  { t: 'mc', q: "Which fruit wears its seeds on the outside?", a: ["Strawberry", "Raspberry", "Kiwi", "Fig"], h: "About 200 of them." },
+  { t: 'mc', q: "Which nut goes into a traditional pesto?", a: ["Pine nuts", "Walnuts", "Almonds", "Cashews"], h: "From a cone." },
+  { t: 'mc', q: "After water, what is the most-consumed drink in the world?", a: ["Tea", "Coffee", "Beer", "Milk"], h: "Leaves, not beans." },
+  { t: 'mc', q: "Which country does Gouda cheese come from?", a: ["The Netherlands", "Germany", "Denmark", "Switzerland"], h: "Windmills and tulips." },
+  { t: 'mc', q: "How many is a baker’s dozen?", a: ["13", "12", "14", "11"], h: "One extra for luck." },
+  { t: 'mc', q: "Which spice gives curry powder and yellow mustard their color?", a: ["Turmeric", "Saffron", "Cumin", "Ginger"], h: "A bright orange root." },
+  { t: 'mc', q: "What makes bread dough rise?", a: ["Yeast", "Gluten", "Salt", "Cornstarch"], h: "It’s alive." },
+  { t: 'double', q: "Which two of these are citrus fruits?", a: ["Kumquat", "Pomelo", "Persimmon", "Papaya"], h: "One is tiny, one is huge." },
+  { t: 'hidden', q: "Which vegetable are classic French fries made from?", a: ["The potato", "The turnip", "The parsnip", "The carrot", "The yam", "The radish", "The beet", "The squash"] },
+  { t: 'tot', q: "Is this dish served hot or cold?", o: ["Hot", "Cold"], w: [["Ramen",0], ["Gazpacho",1], ["Pho",0], ["Vichyssoise",1], ["Chowder",0], ["Ceviche",1], ["Fondue",0], ["Sashimi",1]] }
 ];

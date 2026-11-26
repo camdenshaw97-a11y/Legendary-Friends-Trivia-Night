@@ -78,5 +78,15 @@ module.exports = [
   { t: 'riddle', q: 'What belongs to you but is used more by others?', a: ['Your name', 'name', 'my name'], h: 'Hey, you!' },
   { t: 'riddle', q: 'What has a thumb and four fingers but is not alive?', a: ['A glove', 'glove'], h: 'Winter.' },
   { t: 'riddle', q: 'What kind of band never plays music?', a: ['A rubber band', 'rubber band', 'rubber'], h: 'Snap.' },
-  { t: 'riddle', q: 'What invention lets you look right through a wall?', a: ['A window', 'window'], h: 'Glass.' }
+  { t: 'riddle', q: 'What invention lets you look right through a wall?', a: ['A window', 'window'], h: 'Glass.' },
+
+  // ---- added in 1.3 (Thanksgiving 2026)
+  { t: 'mc', q: "What does the abbreviation “e.g.” mean?", a: ["For example", "That is", "And so on", "Note well"], h: "Latin: exempli gratia." },
+  { t: 'mc', q: "What is the fear of spiders called?", a: ["Arachnophobia", "Agoraphobia", "Acrophobia", "Ophidiophobia"], h: "Arachnids." },
+  { t: 'mc', q: "Which of these can be typed using only the top row of letters on a keyboard?", a: ["Typewriter", "Keyboard", "Computer", "Printer"], h: "Fittingly." },
+  { t: 'mc', q: "What do you call a word made from the first letters of a phrase, like NASA?", a: ["An acronym", "An antonym", "A synonym", "A pseudonym"], h: "SCUBA and LASER are two more." },
+  { t: 'mc', q: "What is the name of the “?!” punctuation mark when the two are combined?", a: ["Interrobang", "Ampersand", "Octothorpe", "Pilcrow"], h: "A question with a bang." },
+  { t: 'mc', q: "The word “gobbledygook” was coined in 1944 by a congressman thinking of the noise of which animal?", a: ["A turkey", "A goose", "A frog", "A pig"], h: "Gobble, gobble." },
+  { t: 'double', q: "Which two of these are anagrams of LISTEN?", a: ["Silent", "Enlist", "Lessen", "Listed"], h: "Count the letters: one S, one T, one N." },
+  { t: 'riddle', q: "What comes once in a minute, twice in a moment, but never in a thousand years?", a: ["The letter M", "m", "letter m"], h: "Spell them." }
 ];

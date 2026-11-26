@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3 — Nov 26, 2026 (Thanksgiving)
+148 new questions and a holiday pack.
+
+- New pack, **Holidays & Family** (59 questions, every question type): Thanksgiving, the parade, Christmas, the calendar and who is related to whom. It is a notch easier than the other packs so the whole table can play, and it is on by default like the other family-safe packs.
+- Every other pack got 8 to 11 more, in a mix of types: General, Sports, Movies/TV/Music, Food & Drink, Science & Nature, History & Geography, Pop Culture & Tech, Words, and Late Night.
+- The bank is now 745 questions (it was 597). Each new one was compared with the old ones, and anything that asked the same fact was replaced.
+- Late Night is still the only 18+ pack and still off unless the TV turns it on.
+- Old questions keep their ids, so a saved run still knows what it has asked.
+
 ## 1.2.1 — Oct 30, 2026
 From the second play test.
 

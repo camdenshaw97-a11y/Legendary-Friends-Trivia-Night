@@ -99,5 +99,18 @@ module.exports = [
   { t: 'riddle', q: 'I’m tall when I’m young and short when I’m old. What am I?', a: ['A candle', 'candle'], h: 'Birthday cake.' },
   { t: 'riddle', q: 'What building has the most stories?', a: ['A library', 'library'], h: 'Books.' },
   { t: 'riddle', q: 'What runs but never walks, has a mouth but never talks, has a bed but never sleeps?', a: ['A river', 'river'], h: 'Follow it to the sea.' },
-  { t: 'riddle', q: 'What can fill a room but takes up no space?', a: ['Light', 'light'], h: 'Flip the switch.' }
+  { t: 'riddle', q: 'What can fill a room but takes up no space?', a: ['Light', 'light'], h: 'Flip the switch.' },
+
+  // ---- added in 1.3 (Thanksgiving 2026)
+  { t: 'mc', q: "How many time zones cover the contiguous United States?", a: ["Four", "Three", "Five", "Six"], h: "Eastern to Pacific." },
+  { t: 'mc', q: "Which state has the most national parks?", a: ["California", "Alaska", "Utah", "Colorado"], h: "Nine of them, from Joshua Tree to Redwood." },
+  { t: 'mc', q: "What is the smallest U.S. state by area?", a: ["Rhode Island", "Delaware", "Connecticut", "Hawaii"], h: "It isn’t an island." },
+  { t: 'mc', q: "What color is a giraffe’s tongue?", a: ["Dark purple-black", "Bright pink", "Red", "Yellow"], h: "Built-in sunscreen." },
+  { t: 'mc', q: "How many dots are there on a pair of dice?", a: ["42", "36", "21", "48"], h: "Twenty-one on each." },
+  { t: 'mc', q: "Which country has the longest coastline in the world?", a: ["Canada", "Russia", "Australia", "Indonesia"], h: "All those Arctic islands." },
+  { t: 'mc', q: "What is the most common last name in the United States?", a: ["Smith", "Johnson", "Williams", "Garcia"], h: "A metalworker." },
+  { t: 'double', q: "Which two of these are primary colors of light, the kind your screen mixes?", a: ["Green", "Blue", "Yellow", "Orange"], h: "RGB." },
+  { t: 'hidden', q: "How many sides does a stop sign have?", a: ["Eight", "Six", "Seven", "Five", "Ten", "Nine", "Four", "Twelve"] },
+  { t: 'tot', q: "Is this state east or west of the Mississippi River?", o: ["East", "West"], w: [["Ohio",0], ["Iowa",1], ["Georgia",0], ["Kansas",1], ["Kentucky",0], ["Arkansas",1], ["Vermont",0], ["Nevada",1]] },
+  { t: 'riddle', q: "What has a ring but no finger?", a: ["A phone", "phone", "telephone", "a telephone", "cell phone"], h: "Answer it." }
 ];

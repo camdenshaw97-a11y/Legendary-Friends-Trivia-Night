@@ -67,5 +67,17 @@ module.exports = [
   { t: 'tot', q: 'Element or Pokémon?', o: ['Element', 'Pokémon'], w: [['Yttrium', 0], ['Tyranitar', 1], ['Hafnium', 0], ['Hariyama', 1], ['Thulium', 0], ['Tentacool', 1], ['Dysprosium', 0], ['Drapion', 1]] },
   { t: 'tot', q: 'Is this a cloud type or a type of pasta?', o: ['Cloud', 'Pasta'], w: [['Cirrus', 0], ['Capellini', 1], ['Altostratus', 0], ['Anelli', 1], ['Nimbostratus', 0], ['Mafaldine', 1], ['Cumulonimbus', 0], ['Fregola', 1]] },
   { t: 'tot', q: 'Is this a real unit of measurement or made up?', o: ['Real', 'Made up'], w: [['Jiffy', 0], ['Blink', 1], ['Smoot', 0], ['Quill', 1], ['Barn', 0], ['Flange', 1], ['Shake', 0], ['Nib', 1]] },
-  { t: 'tot', q: 'Is this a moon of Jupiter or a moon of Saturn?', o: ['Jupiter', 'Saturn'], w: [['Io', 0], ['Enceladus', 1], ['Callisto', 0], ['Mimas', 1], ['Europa', 0], ['Rhea', 1], ['Ganymede', 0], ['Titan', 1]] }
+  { t: 'tot', q: 'Is this a moon of Jupiter or a moon of Saturn?', o: ['Jupiter', 'Saturn'], w: [['Io', 0], ['Enceladus', 1], ['Callisto', 0], ['Mimas', 1], ['Europa', 0], ['Rhea', 1], ['Ganymede', 0], ['Titan', 1]] },
+
+  // ---- added in 1.3 (Thanksgiving 2026)
+  { t: 'mc', q: "What is the only mammal capable of true flight?", a: ["The bat", "The flying squirrel", "The sugar glider", "The colugo"], h: "The others only glide." },
+  { t: 'mc', q: "What does a barometer measure?", a: ["Air pressure", "Temperature", "Humidity", "Wind speed"], h: "Falling means a storm is coming." },
+  { t: 'mc', q: "Bananas are famous for being rich in which mineral?", a: ["Potassium", "Calcium", "Iron", "Sodium"], h: "Its symbol is K." },
+  { t: 'mc', q: "Which part of the cell is famously “the powerhouse”?", a: ["The mitochondria", "The nucleus", "The ribosome", "The Golgi apparatus"], h: "Every biology meme." },
+  { t: 'mc', q: "How many teeth does a full adult set have, wisdom teeth included?", a: ["32", "28", "30", "36"], h: "Sixteen up, sixteen down." },
+  { t: 'mc', q: "Which of these animals lives the longest?", a: ["The Greenland shark", "The giant tortoise", "The bowhead whale", "The elephant"], h: "Possibly 400 years." },
+  { t: 'mc', q: "Which planet is known as the Red Planet?", a: ["Mars", "Venus", "Jupiter", "Mercury"], h: "Rust." },
+  { t: 'double', q: "Which two of these animals are primates?", a: ["Lemur", "Gibbon", "Sloth", "Koala"], h: "One is from Madagascar." },
+  { t: 'hidden', q: "What do honeybees collect from flowers to make honey?", a: ["Nectar", "Pollen", "Sap", "Dew", "Wax", "Seeds", "Petals", "Resin"] },
+  { t: 'picture', q: "Which of these are birds?", c: [["🦃", "Turkey",true], ["🦇", "Bat",false], ["🐧", "Penguin",true], ["🦋", "Butterfly",false], ["🦉", "Owl",true], ["🐝", "Bee",false]] }
 ];

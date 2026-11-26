@@ -65,5 +65,17 @@ module.exports = [
   { t: 'tot', q: 'Golf term or sailing term?', o: ['Golf', 'Sailing'], w: [['Bogey', 0], ['Jib', 1], ['Mulligan', 0], ['Halyard', 1], ['Fairway', 0], ['Tack', 1], ['Divot', 0], ['Boom', 1]] },
   { t: 'tot', q: 'Did this soccer star play for Real Madrid or Barcelona (not both)?', o: ['Real Madrid', 'Barcelona'], w: [['Zinedine Zidane', 0], ['Xavi', 1], ['Raúl', 0], ['Andrés Iniesta', 1], ['Karim Benzema', 0], ['Carles Puyol', 1], ['Iker Casillas', 0], ['Lionel Messi', 1]] },
   { t: 'tot', q: 'Is this a swimming stroke or a wrestling hold?', o: ['Swimming', 'Wrestling'], w: [['Butterfly', 0], ['Half nelson', 1], ['Sidestroke', 0], ['Cradle', 1], ['Trudgen', 0], ['Suplex', 1], ['Breaststroke', 0], ['Gator roll', 1]] },
-  { t: 'tot', q: 'Olympic event or not?', o: ['Olympic', 'Not Olympic'], w: [['Trampoline', 0], ['Squash', 1], ['Race walking', 0], ['Chess', 1], ['Breaking', 0], ['Bowling', 1], ['Skateboarding', 0], ['Darts', 1]] }
+  { t: 'tot', q: 'Olympic event or not?', o: ['Olympic', 'Not Olympic'], w: [['Trampoline', 0], ['Squash', 1], ['Race walking', 0], ['Chess', 1], ['Breaking', 0], ['Bowling', 1], ['Skateboarding', 0], ['Darts', 1]] },
+
+  // ---- added in 1.3 (Thanksgiving 2026)
+  { t: 'mc', q: "How many rings are on the Olympic flag?", a: ["Five", "Four", "Six", "Seven"], h: "One per inhabited continent, counting the Americas as one." },
+  { t: 'mc', q: "In which sport do players slide stones toward a target called the house?", a: ["Curling", "Bocce", "Shuffleboard", "Lawn bowls"], h: "With brooms." },
+  { t: 'mc', q: "Which golf tournament gives its winner a green jacket?", a: ["The Masters", "The U.S. Open", "The Open Championship", "The PGA Championship"], h: "Augusta, every April." },
+  { t: 'mc', q: "How long is an NFL field from goal line to goal line?", a: ["100 yards", "120 yards", "90 yards", "110 yards"], h: "The end zones add 20 more." },
+  { t: 'mc', q: "How wide is a basketball hoop?", a: ["18 inches", "16 inches", "20 inches", "24 inches"], h: "Almost two balls wide." },
+  { t: 'mc', q: "How many points is a safety worth in football?", a: ["Two", "One", "Three", "Six"], h: "Tackled in your own end zone." },
+  { t: 'mc', q: "Which ballpark do the San Diego Padres call home?", a: ["Petco Park", "Oracle Park", "Chase Field", "Angel Stadium"], h: "Named for a pet store." },
+  { t: 'double', q: "Which two of these are positions in baseball?", a: ["Shortstop", "Catcher", "Point guard", "Linebacker"], h: "One wears a mask." },
+  { t: 'hidden', q: "Which country hosted the 2024 Summer Olympics?", a: ["France", "Japan", "The United States", "Brazil", "China", "Australia", "Greece", "The United Kingdom"] },
+  { t: 'tot', q: "NFL team or MLB team?", o: ["NFL", "MLB"], w: [["Chargers",0], ["Padres",1], ["Packers",0], ["Dodgers",1], ["Ravens",0], ["Cubs",1], ["Seahawks",0], ["Mariners",1]] }
 ];

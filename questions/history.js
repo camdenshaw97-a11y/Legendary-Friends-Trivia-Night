@@ -66,5 +66,17 @@ module.exports = [
   { t: 'tot', q: 'Is this a real country or a fictional one?', o: ['Real', 'Fictional'], w: [['Tuvalu', 0], ['Sokovia', 1], ['Nauru', 0], ['Genovia', 1], ['Comoros', 0], ['Latveria', 1], ['Eswatini', 0], ['Zubrowka', 1]] },
   { t: 'tot', q: 'Is this a Roman emperor or a Greek philosopher?', o: ['Emperor', 'Philosopher'], w: [['Trajan', 0], ['Epicurus', 1], ['Vespasian', 0], ['Zeno', 1], ['Domitian', 0], ['Diogenes', 1], ['Commodus', 0], ['Thales', 1]] },
   { t: 'tot', q: 'Is this capital city in Europe or Africa?', o: ['Europe', 'Africa'], w: [['Vilnius', 0], ['Lomé', 1], ['Ljubljana', 0], ['Bamako', 1], ['Chișinău', 0], ['Niamey', 1], ['Tirana', 0], ['Lilongwe', 1]] },
-  { t: 'tot', q: 'Was this U.S. president a Democrat or a Republican?', o: ['Democrat', 'Republican'], w: [['Harry Truman', 0], ['Dwight Eisenhower', 1], ['Woodrow Wilson', 0], ['Calvin Coolidge', 1], ['Grover Cleveland', 0], ['Herbert Hoover', 1], ['James Polk', 0], ['Chester Arthur', 1]] }
+  { t: 'tot', q: 'Was this U.S. president a Democrat or a Republican?', o: ['Democrat', 'Republican'], w: [['Harry Truman', 0], ['Dwight Eisenhower', 1], ['Woodrow Wilson', 0], ['Calvin Coolidge', 1], ['Grover Cleveland', 0], ['Herbert Hoover', 1], ['James Polk', 0], ['Chester Arthur', 1]] },
+
+  // ---- added in 1.3 (Thanksgiving 2026)
+  { t: 'mc', q: "Which president is on the $20 bill?", a: ["Andrew Jackson", "Ulysses S. Grant", "Thomas Jefferson", "Abraham Lincoln"], h: "Old Hickory." },
+  { t: 'mc', q: "In what year did the Louisiana Purchase double the size of the United States?", a: ["1803", "1776", "1812", "1848"], h: "Jefferson was president." },
+  { t: 'mc', q: "Which wonder of the ancient world stood in Alexandria?", a: ["The Lighthouse", "The Colossus", "The Hanging Gardens", "The Temple of Artemis"], h: "The Pharos." },
+  { t: 'mc', q: "Which city was the capital of the Inca Empire?", a: ["Cusco", "Machu Picchu", "Lima", "Quito"], h: "High in the Peruvian Andes." },
+  { t: 'mc', q: "Which queen ruled Britain for 63 years in the 1800s?", a: ["Victoria", "Elizabeth I", "Anne", "Mary II"], h: "An era is named for her." },
+  { t: 'mc', q: "What was the first capital of the United States under the Constitution?", a: ["New York City", "Philadelphia", "Washington, D.C.", "Boston"], h: "Washington was sworn in on Wall Street." },
+  { t: 'mc', q: "Mount Rushmore is in which state?", a: ["South Dakota", "North Dakota", "Wyoming", "Montana"], h: "The Black Hills." },
+  { t: 'double', q: "Which two of these were among the original thirteen colonies?", a: ["Georgia", "New Hampshire", "Vermont", "Maine"], h: "Vermont was the 14th state; Maine was part of Massachusetts." },
+  { t: 'hidden', q: "Who was the first person to walk on the Moon?", a: ["Neil Armstrong", "Buzz Aldrin", "John Glenn", "Yuri Gagarin", "Michael Collins", "Alan Shepard", "Jim Lovell", "Chuck Yeager"] },
+  { t: 'list', q: "Name the five oceans.", a: [["Pacific"], ["Atlantic"], ["Indian"], ["Arctic"], ["Southern", "Antarctic"]], h: "The fifth one circles Antarctica." }
 ];

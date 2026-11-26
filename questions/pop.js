@@ -64,5 +64,16 @@ module.exports = [
   { t: 'tot', q: 'Real app or made up?', o: ['Real app', 'Made up'], w: [['BeReal', 0], ['Yawnr', 1], ['Clubhouse', 0], ['Snorkl', 1], ['Yik Yak', 0], ['Pingle', 1], ['Letterboxd', 0], ['Vibin', 1]] },
   { t: 'tot', q: 'Is this a video game or a board game?', o: ['Video game', 'Board game'], w: [['Hades', 0], ['Catan', 1], ['Stardew Valley', 0], ['Wingspan', 1], ['Celeste', 0], ['Azul', 1], ['Hollow Knight', 0], ['Carcassonne', 1]] },
   { t: 'tot', q: 'Did this come out before or after the first iPhone (2007)?', o: ['Before', 'After'], w: [['Facebook', 0], ['Instagram', 1], ['YouTube', 0], ['Uber', 1], ['Wii', 0], ['Spotify (U.S.)', 1], ['Gmail', 0], ['Snapchat', 1]] },
-  { t: 'tot', q: 'Is this a Taylor Swift album or a Beyoncé album?', o: ['Taylor Swift', 'Beyoncé'], w: [['Evermore', 0], ['Lemonade', 1], ['Speak Now', 0], ['Renaissance', 1], ['Midnights', 0], ['B’Day', 1], ['Red', 0], ['4', 1]] }
+  { t: 'tot', q: 'Is this a Taylor Swift album or a Beyoncé album?', o: ['Taylor Swift', 'Beyoncé'], w: [['Evermore', 0], ['Lemonade', 1], ['Speak Now', 0], ['Renaissance', 1], ['Midnights', 0], ['B’Day', 1], ['Red', 0], ['4', 1]] },
+
+  // ---- added in 1.3 (Thanksgiving 2026)
+  { t: 'mc', q: "The word “emoji” comes from which language?", a: ["Japanese", "Italian", "Greek", "Korean"], h: "“Picture” plus “character.”" },
+  { t: 'mc', q: "Which company’s voice assistant is called Alexa?", a: ["Amazon", "Apple", "Google", "Samsung"], h: "It lives in an Echo." },
+  { t: 'mc', q: "What was the first feature-length film made entirely with computer animation?", a: ["Toy Story", "Shrek", "A Bug’s Life", "Tron"], h: "To infinity and beyond." },
+  { t: 'mc', q: "Which toy caused store stampedes at Christmas 1996?", a: ["Tickle Me Elmo", "Furby", "Tamagotchi", "Beanie Babies"], h: "It giggled." },
+  { t: 'mc', q: "What is the name of Mario’s brother?", a: ["Luigi", "Wario", "Toad", "Yoshi"], h: "The green one." },
+  { t: 'mc', q: "What was the social network X called before 2023?", a: ["Twitter", "Vine", "Threads", "Tumblr"], h: "A little blue bird." },
+  { t: 'mc', q: "In a text, what does “TL;DR” mean?", a: ["Too long; didn’t read", "Tell later; doing research", "Total loss; don’t reply", "Too late; done reading"], h: "Give me the short version." },
+  { t: 'double', q: "Which two of these are Pixar films?", a: ["Coco", "Ratatouille", "Shrek", "Moana"], h: "A guitar and a rat." },
+  { t: 'hidden', q: "Which company makes the Switch game console?", a: ["Nintendo", "Sony", "Microsoft", "Sega", "Atari", "Valve", "Apple", "Samsung"] }
 ];

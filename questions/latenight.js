@@ -68,5 +68,18 @@ module.exports = [
   { t: 'riddle', q: 'What goes in hard and comes out soft and wet?', a: ['Gum', 'chewing gum', 'bubble gum', 'spaghetti', 'pasta'], h: 'Chew on it.' },
   { t: 'riddle', q: 'I come in many sizes. You blow me. When I get bigger I’m more likely to pop. What am I?', a: ['A balloon', 'balloon'], h: 'Birthday party.' },
   { t: 'riddle', q: 'What four-letter word ends in K and means the same as intercourse?', a: ['Talk', 'talk'], h: 'Get your mind out of there.' },
-  { t: 'riddle', q: 'What do you call a bear with no teeth?', a: ['A gummy bear', 'gummy bear', 'gummy'], h: 'Candy.' }
+  { t: 'riddle', q: 'What do you call a bear with no teeth?', a: ['A gummy bear', 'gummy bear', 'gummy'], h: 'Candy.' },
+
+  // ---- added in 1.3 (Thanksgiving 2026)
+  { t: 'mc', q: "What does “XO” mean on a bottle of cognac?", a: ["Extra Old", "Extra Oak", "Export Only", "Extremely Original"], h: "Aged at least ten years." },
+  { t: 'mc', q: "A “dirty” martini gets its name from a splash of what?", a: ["Olive brine", "Vermouth", "Bitters", "Pickle juice"], h: "From the garnish jar." },
+  { t: 'mc', q: "Which famous lover’s name became a word for a man who seduces everyone?", a: ["Casanova", "Machiavelli", "Rasputin", "Houdini"], h: "From Venice." },
+  { t: 'mc', q: "Which Italian region is Chianti from?", a: ["Tuscany", "Sicily", "Piedmont", "Veneto"], h: "Florence is its capital." },
+  { t: 'mc', q: "The little blue pill Viagra was first tested as a treatment for what?", a: ["Chest pain", "Hair loss", "Depression", "Jet lag"], h: "The side effect became the product." },
+  { t: 'mc', q: "Which U.S. state has legal brothels in some of its counties?", a: ["Nevada", "Louisiana", "New Jersey", "Florida"], h: "Not in Las Vegas itself, though." },
+  { t: 'mc', q: "What does “BYOB” stand for?", a: ["Bring your own bottle", "Buy your own beer", "Be your own bartender", "Bring your own buddy"], h: "Or booze." },
+  { t: 'double', q: "Which two of these cocktails are made with sparkling wine?", a: ["Mimosa", "Bellini", "Paloma", "Negroni"], h: "Brunch." },
+  { t: 'tot', q: "Tequila or vodka?", o: ["Tequila", "Vodka"], w: [["Margarita",0], ["Cosmopolitan",1], ["Paloma",0], ["Moscow Mule",1], ["Tequila Sunrise",0], ["Bloody Mary",1], ["Ranch Water",0], ["Screwdriver",1]] },
+  { t: 'riddle', q: "You stick your poles inside me, you tie me down to get me up, and I get wet before you do. What am I?", a: ["A tent", "tent"], h: "Go camping." },
+  { t: 'riddle', q: "What does a man do standing up, a woman sitting down, and a dog on three legs?", a: ["Shake hands", "shaking hands", "handshake", "a handshake", "shakes hands"], h: "Nice to meet you." }
 ];
