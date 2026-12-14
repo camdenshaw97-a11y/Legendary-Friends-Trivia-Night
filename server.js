@@ -45,6 +45,11 @@ const MAX_PLAYERS = 8;
 const MIN_PLAYERS = 2;
 const BOT_NAMES = ['PIXEL', 'GIZMO', 'RUNE', 'COMET', 'EMBER', 'ZIP', 'MOXIE', 'TURBO'];
 const BOT_MS = 1400;
+// Bot difficulty, set per bot on the TV: 1 Rookie, 2 Easy, 3 Normal (the old bots), 4 Hard, 5 Expert.
+// It sets how often a bot knows the answer (Normal: 50-80%, as before).
+const BOT_LEVELS = 5, BOT_LEVEL_DEFAULT = 3;
+const botLevel = v => { const n = Math.round(Number(v)); return n >= 1 && n <= BOT_LEVELS ? n : BOT_LEVEL_DEFAULT; };
+const BOT_SKILL = [null, [0.25, 0.15], [0.4, 0.15], [0.5, 0.3], [0.75, 0.15], [0.9, 0.08]];   // [lowest, spread]
 const FIGHT_CHOICES = [2, 3, 4];           // fights before each world's boss
 const STRENGTH_CHOICES = ['casual', 'normal', 'legendary'];
 const STRENGTH = { casual: 0.75, normal: 1, legendary: 1.3 };   // monster health
@@ -222,7 +227,7 @@ function freeHero(room) { return (Heroes.HEROES.find(h => !heroTaken(room, h.id,
 function packRoom(room, lean, kind) {
   const data = {
     v: BACKUP_V, at: Date.now(), kind: kind || 'backup', code: room.code, adminToken: room.adminToken,
-    players: [...room.players.values()].map(p => ({ id: p.id, token: p.token, name: p.name, hero: p.hero, bot: !!p.bot })),
+    players: [...room.players.values()].map(p => ({ id: p.id, token: p.token, name: p.name, hero: p.hero, bot: !!p.bot, level: p.bot ? botLevel(p.level) : undefined })),
     order: room.order, settings: room.settings, chats: lean ? {} : room.chats, game: room.game, fxSeq: room.fxSeq
   };
   const iv = crypto.randomBytes(12);
@@ -266,7 +271,7 @@ function hydrateRoom(d, code, opts) {
   };
   const hold = Date.now() + SEAT_HOLD_MS;
   for (const p of d.players) {
-    if (p.bot) room.players.set(p.id, { id: p.id, token: p.token, name: p.name, hero: p.hero, bot: true, connected: true, ws: null, hold: 0, goneAt: 0 });
+    if (p.bot) room.players.set(p.id, { id: p.id, token: p.token, name: p.name, hero: p.hero, bot: true, level: botLevel(p.level), connected: true, ws: null, hold: 0, goneAt: 0 });
     else room.players.set(p.id, { id: p.id, token: opts.freshTokens ? rid() : p.token, name: p.name, hero: p.hero, connected: false, ws: null, hold: opts.freshTokens ? 0 : hold, goneAt: Date.now(), waitingFor: true });
   }
   const g = room.game;
@@ -1397,7 +1402,7 @@ function addBot(room) {
   if (seats(room).length >= MAX_PLAYERS) return;
   const used = new Set([...room.players.values()].map(p => p.name));
   const name = BOT_NAMES.find(n => !used.has(n)) || ('BOT ' + crypto.randomInt(100, 999));
-  const p = { id: rid(6), token: rid(), name, hero: freeHero(room), bot: true, connected: true, ws: null, hold: 0, goneAt: 0 };
+  const p = { id: rid(6), token: rid(), name, hero: freeHero(room), bot: true, level: BOT_LEVEL_DEFAULT, connected: true, ws: null, hold: 0, goneAt: 0 };
   room.players.set(p.id, p);
   room.order.push(p.id);
   if (room.game) { room.game.players[p.id] = newHero(room, p.id); room.game.order.push(p.id); log(room, name + ' jumps in!', 'join'); }
@@ -1427,7 +1432,7 @@ function botTick(room) {
   for (const id of inParty(g)) {
     if (!isBot(room, id)) continue;
     const p = room.players.get(id), me = P(g, id);
-    const skill = 0.5 + nerve(id, 'skill') * 0.3;   // 50–80% right
+    const sk = BOT_SKILL[botLevel(p.level)], skill = sk[0] + nerve(id, 'skill') * sk[1];   // Normal: 50–80% right
     if (me.down) {
       if (me.coins >= reviveCost(g) && ['question', 'result', 'strike', 'revive', 'shop'].includes(g.phase)) { revive(room, p); changed = true; }
       continue;
@@ -1487,6 +1492,7 @@ function adminAction(room, m) {
     case 'settings': if (!g) room.settings = cleanSettings(Object.assign({}, room.settings, m.settings || {})); return;
     case 'kick': { const x = room.players.get(m.id); if (x) dropPlayer(room, x, true); return; }
     case 'addBot': if (!g || g.phase !== 'gameOver') addBot(room); return;
+    case 'botLevel': { const x = room.players.get(m.id); if (x && x.bot) x.level = botLevel(m.level); return; }
     case 'removeBot': {
       if (g) return;
       const bots = seats(room).map(id => room.players.get(id)).filter(x => x.bot);
@@ -1533,7 +1539,7 @@ function publicQ(g) {
 }
 function publicState(room) {
   const g = room.game;
-  const pl = id => { const p = room.players.get(id); return p ? { id: p.id, name: p.name, on: p.connected, hero: p.hero, bot: !!p.bot } : null; };
+  const pl = id => { const p = room.players.get(id); return p ? { id: p.id, name: p.name, on: p.connected, hero: p.hero, bot: !!p.bot, level: p.bot ? botLevel(p.level) : undefined } : null; };
   const s = {
     code: room.code, phase: g ? g.phase : 'lobby',
     players: (g ? g.order.filter(id => room.players.has(id)) : seats(room)).map(pl).filter(Boolean),

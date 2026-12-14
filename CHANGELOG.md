@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.7.0 — Dec 14, 2026
+
+**Bot difficulty, bot by bot**
+- Every bot in the TV's party list now has its own difficulty slider under its hero: Rookie, Easy, Normal, Hard or Expert. It sets how often that bot knows the answer: Rookie about 25–40%, Easy 40–55%, Normal 50–80% (exactly as before), Hard 75–90%, Expert 90–98%. New bots start at Normal. Slide it and let go; it takes effect straight away, even mid-quest.
+- The party list rows on the TV are a little tighter so a full party of eight still fits with the sliders.
+- The version number on the start screens now reads 1.7 (it had been left at 1.5).
+- The setting is kept if the server restarts mid-game.
+
 ## 1.6.1 — Dec 14, 2026
 
 **TV screens fit**
