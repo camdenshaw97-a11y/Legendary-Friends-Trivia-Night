@@ -436,9 +436,54 @@ async function main() {
   const r = rooms.get(t2.state.code);
   clearTimeout(r.timer); clearTimeout(r.botTimer); clearTimeout(r.backupTimer); rooms.delete(t2.state.code); t2.close();
 
+  rulesChecks();
   console.log('\n' + passes + ' passed, ' + failures + ' failed');
   server.close();
   process.exit(failures ? 1 : 0);
+}
+
+// Every hero's ability and every item that works on its own, checked straight against the rules.
+function rulesChecks() {
+  console.log('\n  heroes and items, one by one');
+  const R = _t.rules;
+  const mk = (heroes, extra) => {
+    const players = new Map(), gp = {}, order = [];
+    heroes.forEach((h, i) => {
+      const id = 'p' + i;
+      players.set(id, { id, name: h.toUpperCase(), hero: h, connected: true, ws: null });
+      const hh = Heroes.heroById(h);
+      gp[id] = { hero: h, hp: Heroes.HEALTH[hh.health], maxHp: Heroes.HEALTH[hh.health], coins: 0, down: false, left: false, items: [], buffs: {}, used: {}, oxygen: false, stats: { right: 0, wrong: 0, damage: 0, gold: 0, revives: 0, downs: 0, gifts: 0, firsts: 0, hits: 0, spent: 0, bought: 0 } };
+      order.push(id);
+    });
+    const fight = { name: 'TEST', hp: 50000, maxHp: 50000, hurt: 100, boss: false, strike: { kind: 'hit', amount: 100, every: 3 }, strikes: 0, qCount: 0, decoy: false, shieldWall: false, damageBy: {} };
+    const room = { code: 'TEST', players, order, fx: [], fxSeq: 0, game: Object.assign({ phase: 'question', players: gp, order, fight, log: [], logSeq: 0, strength: 'normal', q: null }, extra || {}) };
+    room.timer = null;
+    return { room, g: room.game, P: id => gp[id] };
+  };
+  const send = () => {};
+  // Shield from the bag, no tapping
+  { const { room, P } = mk(['knight', 'robot']); P('p1').items.push('shield'); const lost = R.hurt(room, 'p1', 100, 'strike'); check('a Shield in the bag blocks a strike on its own, and is used up', lost === 0 && !P('p1').items.includes('shield')); }
+  { const { room, P } = mk(['knight', 'robot']); P('p1').items.push('shield'); R.hurt(room, 'p1', 100, 'wrong'); check('a Shield is kept for strikes (a wrong answer doesn’t spend it)', P('p1').items.includes('shield')); }
+  // Double-Damage Scroll from the bag
+  { const { room, P } = mk(['knight', 'robot']); P('p0').items.push('double'); const r = R.rightAnswer(room, 'p0', 1, 1, false); check('a Double-Damage Scroll in the bag doubles the next right answer on its own', r.dmg === 240 && !P('p0').items.includes('double') && r.notes.includes('Double-Damage Scroll')); }
+  // Second Chance from the bag
+  { const { room, g, P } = mk(['knight', 'robot']); P('p0').items.push('second'); g.q = { t: 'mc', opts: ['a', 'b', 'c', 'd'], right: 0, answers: {}, struck: [], done: false, hints: {} }; R.answer(room, room.players.get('p0'), { i: 2 }); check('Second Chance in the bag gives another pick after a wrong answer, on its own', g.q.answers.p0 && g.q.answers.p0.retrying === true && !P('p0').items.includes('second')); }
+  // Auto-Revive and Lucky Dice already worked from the bag; keep them honest
+  { const { room, P } = mk(['knight', 'robot']); P('p0').items.push('revive'); P('p0').hp = 10; R.hurt(room, 'p0', 500, 'wrong'); check('Auto-Revive in the bag catches a fall', !P('p0').down && P('p0').hp === P('p0').maxHp && !P('p0').items.includes('revive')); }
+  // Abilities
+  { const { room, P } = mk(['knight', 'robot', 'mage']); P('p2').hp = 50; R.doStrike(room); const s = room.game.strike; check('Knight: Shield Wall takes the weakest teammate’s strike', s.wall && s.wall.knight === 'p0' && s.by.p2.shielded && P('p2').hp === 50 && s.by.p0.hp === 200); }
+  { const { room } = mk(['gunslinger', 'robot']); const r = R.rightAnswer(room, 'p0', 1, 1, true); check('Gunslinger: Quickdraw doubles the first right answer', r.dmg === 440 && r.notes.includes('Quickdraw')); }
+  { const { room, P } = mk(['astronaut', 'robot']); P('p0').hp = 10; R.hurt(room, 'p0', 500, 'wrong'); const first = !P('p0').down && P('p0').hp === 350; R.hurt(room, 'p0', 999, 'wrong'); check('Astronaut: Oxygen Reserve gets her up once, then not again', first && P('p0').down); }
+  { const { room, P } = mk(['vampire', 'robot']); P('p0').hp = 100; const r = R.rightAnswer(room, 'p0', 1, 1, false); check('Vampire: Drain heals 60 on a right answer', P('p0').hp === 160 && r.notes.includes('Drain')); }
+  { let phased = 0; for (let i = 0; i < 200; i++) { const { room } = mk(['ghost', 'robot']); if (R.hurt(room, 'p0', 100, 'strike') === 0) phased++; } check('Ghost: Phase lets about half the strikes through (' + phased + '/200)', phased > 60 && phased < 140); }
+  { const { room, g, P } = mk(['bounty', 'robot']); g.fight.boss = true; const r = R.rightAnswer(room, 'p0', 1, 1, false); check('Bounty Hunter: bosses pay double', r.gold === 140 && r.notes.includes('Bounty') && P('p0').coins === 140); }
+  { const { room } = mk(['robot', 'knight']); const lost = R.hurt(room, 'p0', 100, 'wrong'); check('Robot: Armor Plating takes a quarter off', lost === 75); }
+  { const { room, P } = mk(['witch', 'robot']); P('p0').hp = 100; P('p0').items.push('heal'); R.useItem(room, room.players.get('p0'), { item: 'heal' }); check('Witch: Brew doubles a Healing Potion', P('p0').hp === 500); }
+  { const { room, g } = mk(['bard', 'robot']); const a = R.reviveCost(g); g.players.p0.down = true; check('Bard: Encore makes revives 100 cheaper while he stands', a === 150 && R.reviveCost(g) === 250); }
+  { const { room, g, P } = mk(['mage', 'robot']); g.q = { t: 'mc', opts: ['a', 'b', 'c', 'd'], right: 0, answers: {}, struck: [], done: false, hints: {} }; R.ability(room, room.players.get('p0'), {}); check('Mage: Clairvoyance strikes a wrong answer', g.q.struck.length === 1 && g.q.struck[0] !== 0 && P('p0').used.clair); }
+  // Getting rid of items
+  { const { room, P } = mk(['knight', 'robot'], { phase: 'fork' }); P('p0').items.push('lucky', 'heal'); R.drop(room, room.players.get('p0'), { item: 'lucky' }); check('an item can be tossed from the bag', P('p0').items.join() === 'heal' && P('p0').coins === 0); }
+  { const { room, P } = mk(['knight', 'robot'], { phase: 'shop', shop: { items: [], done: {}, bought: [] } }); P('p0').items.push('revive'); R.drop(room, room.players.get('p0'), { item: 'revive' }); check('at a shop an item sells back for half price', !P('p0').items.length && P('p0').coins === 100); }
 }
 
 main().catch(e => { console.error(e); process.exit(1); });

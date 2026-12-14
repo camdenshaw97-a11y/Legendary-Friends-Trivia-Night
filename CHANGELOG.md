@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.6 — Dec 14, 2026
+
+**Items now work on their own, like the bag says**
+- Shield, Double-Damage Scroll and Second Chance said "works on its own" in the bag, but they only did anything if you tapped them first, and there was no button to tap. So they sat in the bag forever and filled it up. Now they work straight from the bag: a Shield blocks the next strike that would hit you, the Scroll doubles your next right answer, and Second Chance gives you another pick the next time you're wrong. Each one is used up when it fires.
+- Auto-Revive and Lucky Dice already worked this way and still do.
+- Bots now use their items too: they plant a Scarecrow Decoy just before the monster strikes, drink Hint and Mystery Potions, and a bot Mage uses Clairvoyance.
+
+**Getting rid of items**
+- Every item in the BAG tab has a new button. At a shop it says **Sell** and pays back half the price. Anywhere else it says **Toss** and throws the item away (it asks first).
+- When your bag is full, the BAG tab says so, since new loot can't fit until you make room.
+
+**Hero abilities you can see**
+- Every hero's ability was checked one by one and they all fire, but most of them did it silently. The TV now calls them out: QUICKDRAW ×2, DRAIN +60, DOUBLE DAMAGE over the monster when a hero hits; BOUNTY ×2 on the Bounty Hunter's boss gold; 👻 PHASED, 🛡️ BLOCKED and ⚙️ ARMOR on the monster's strike (before, a Shield block and a Ghost dodge both just said DODGED); SHIELD WALL on the Knight; OXYGEN RESERVE or AUTO-REVIVE when someone gets back up; BREW ×2 on the Witch's potions.
+- Phones show 🛡️ BLOCKED and 👻 PHASED when it happens to you.
+- The Witch's Brew now also doubles the Mystery Potion's healing (it only doubled the Healing Potion).
+- The Vampire's Drain no longer claims to heal when already at full health.
+
+**Tests**
+- 17 new checks: every hero's ability and every on-its-own item, straight against the rules, plus tossing and selling.
+
 ## 1.5 — Dec 11, 2026
 
 **Phones**

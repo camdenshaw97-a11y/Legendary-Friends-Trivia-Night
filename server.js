@@ -749,8 +749,7 @@ function answer(room, p, m) {
       if (q.answers[p.id] && !q.answers[p.id].retrying) return;
       if (q.struck.includes(i)) return;
       const ok = i === q.right;
-      if (!ok && me.buffs.second && !(q.answers[p.id] && q.answers[p.id].retrying)) {
-        delete me.buffs.second;
+      if (!ok && !(q.answers[p.id] && q.answers[p.id].retrying) && spend(me, 'second')) {
         q.answers[p.id] = { i, ok: false, at: Date.now(), retrying: true, struck: [i] };
         fx(room, 'second', { pid: p.id });
         return;
@@ -765,8 +764,7 @@ function answer(room, p, m) {
       if (new Set(picks).size !== 2) return;
       if (q.answers[p.id] && !q.answers[p.id].retrying) return;
       const hits = picks.filter(i => q.rights.includes(i)).length;
-      if (hits < 2 && me.buffs.second && !(q.answers[p.id] && q.answers[p.id].retrying)) {
-        delete me.buffs.second;
+      if (hits < 2 && !(q.answers[p.id] && q.answers[p.id].retrying) && spend(me, 'second')) {
         q.answers[p.id] = { picks, hits, ok: false, at: Date.now(), retrying: true, struck: picks.filter(i => !q.rights.includes(i)) };
         fx(room, 'second', { pid: p.id });
         return;
@@ -808,8 +806,7 @@ function answer(room, p, m) {
       if (q.holders[p.id] == null) return;
       if (q.answers[p.id] && !q.answers[p.id].retrying) return;
       const v = !!m.v, truth = q.cards[q.holders[p.id]].truth, ok = v === truth;
-      if (!ok && me.buffs.second && !(q.answers[p.id] && q.answers[p.id].retrying)) {
-        delete me.buffs.second;
+      if (!ok && !(q.answers[p.id] && q.answers[p.id].retrying) && spend(me, 'second')) {
         q.answers[p.id] = { v, ok: false, at: Date.now(), retrying: true };
         fx(room, 'second', { pid: p.id });
         return;
@@ -835,8 +832,7 @@ function answer(room, p, m) {
       if (!text) return;
       if (q.answers[p.id] && !q.answers[p.id].retrying) return;
       const ok = Q.matches(text, q.accepted);
-      if (!ok && me.buffs.second && !(q.answers[p.id] && q.answers[p.id].retrying)) {
-        delete me.buffs.second;
+      if (!ok && !(q.answers[p.id] && q.answers[p.id].retrying) && spend(me, 'second')) {
         q.answers[p.id] = { text, ok: false, at: Date.now(), retrying: true };
         fx(room, 'second', { pid: p.id });
         return;
@@ -871,9 +867,10 @@ function nextWord(room) {
 function hurt(room, id, amount, why) {
   const g = room.game, p = P(g, id), h = heroOf(room.players.get(id));
   if (!p || p.down) return 0;
-  if (h.id === 'robot') amount = Math.round(amount * 0.75);
-  if (why === 'strike' && h.id === 'ghost' && chance(0.5)) { fx(room, 'phase', { pid: id }); return 0; }
-  if (why === 'strike' && p.buffs.shield) { delete p.buffs.shield; fx(room, 'blocked', { pid: id }); return 0; }
+  p.saved = null;
+  if (why === 'strike' && h.id === 'ghost' && chance(0.5)) { p.saved = 'phase'; fx(room, 'phase', { pid: id }); return 0; }
+  if (why === 'strike' && spend(p, 'shield')) { p.saved = 'shield'; log(room, pname(room, id) + '’s Shield blocks the strike.', 'item'); fx(room, 'blocked', { pid: id }); return 0; }
+  if (h.id === 'robot') { amount = Math.round(amount * 0.75); p.saved = 'armor'; }
   p.hp -= amount;
   p.stats.hits++;
   if (p.hp <= 0) {
@@ -886,7 +883,7 @@ function hurt(room, id, amount, why) {
     } else if (h.id === 'astronaut' && !p.oxygen) {
       p.oxygen = true; p.hp = Math.round(p.maxHp / 2);
       log(room, pname(room, id) + ' goes down… Oxygen Reserve kicks in. Back up at half health.', 'revive');
-      fx(room, 'autorevive', { pid: id });
+      fx(room, 'autorevive', { pid: id, how: 'oxygen' });
     } else {
       p.down = true; p.stats.downs++;
       log(room, pname(room, id) + ' is down!', 'down');
@@ -894,6 +891,14 @@ function hurt(room, id, amount, why) {
     }
   }
   return amount;
+}
+// A passive item works straight from the bag: the first time it's needed, it's used up.
+// (Older saves, and the Mystery Potion, can still leave one armed in buffs.)
+function spend(p, id) {
+  if (p.buffs[id]) { delete p.buffs[id]; return true; }
+  const i = p.items.indexOf(id);
+  if (i >= 0) { p.items.splice(i, 1); return true; }
+  return false;
 }
 function heal(room, id, amount) {
   const g = room.game, p = P(g, id);
@@ -911,7 +916,7 @@ function hit(room, id, amount, kind) {
 }
 function pay(room, id, amount) {
   const g = room.game, p = P(g, id), h = heroOf(room.players.get(id));
-  if (g.fight && g.fight.boss && h.id === 'bounty') amount *= 2;
+  if (g.fight && g.fight.boss && h.id === 'bounty') { amount *= 2; p.bounty = true; }
   amount = Math.round(amount);
   p.coins += amount; p.stats.gold += amount;
   return amount;
@@ -921,24 +926,26 @@ function attackOf(room, id, mult, firstHit) {
   let a = Heroes.ATTACK[h.attack] * (mult || 1);
   let notes = [];
   if (h.id === 'gunslinger' && firstHit) { a *= 2; notes.push('Quickdraw'); }
-  if (p.buffs.double) { delete p.buffs.double; a *= 2; notes.push('Double-Damage Scroll'); }
+  if (spend(p, 'double')) { a *= 2; notes.push('Double-Damage Scroll'); }
   return { a, notes };
 }
 function rightAnswer(room, id, mult, goldMult, firstHit) {
   const g = room.game, p = P(g, id), h = heroOf(room.players.get(id));
   const { a, notes } = attackOf(room, id, mult, firstHit);
   const dmg = hit(room, id, a);
+  p.bounty = false;
   const gold = pay(room, id, Heroes.GOLD[h.gold] * (goldMult || 1));
+  if (p.bounty) notes.push('Bounty');
   p.stats.right++;
   if (firstHit) p.stats.firsts++;
-  if (h.id === 'vampire') { heal(room, id, 60); notes.push('Drain'); }
+  if (h.id === 'vampire' && p.hp < p.maxHp) { heal(room, id, 60); notes.push('Drain'); }
   return { ok: true, dmg, gold, notes };
 }
 function wrongAnswer(room, id, mult, why) {
   const g = room.game, p = P(g, id);
   p.stats.wrong++;
   const dmg = hurt(room, id, Math.round(g.fight.hurt * (mult || 1)), why || 'wrong');
-  return { ok: false, lost: dmg };
+  return p.saved === 'armor' && dmg ? { ok: false, lost: dmg, saved: 'armor' } : { ok: false, lost: dmg };
 }
 
 function resolveQuestion(room) {
@@ -1101,6 +1108,7 @@ function doStrike(room) {
         const lost = hurt(room, id, dmg, 'strike');
         total += lost;
         s.by[id] = { hp: lost };
+        if (P(g, id).saved) s.by[id].saved = P(g, id).saved;
       }
       if (shielded) { const extra = hurt(room, knight, dmg, 'strike'); s.by[knight].hp += extra; s.by[knight].wall = true; total += extra; }
       if (kind === 'drain') { s.heal = Math.round(total * 0.5); f.hp = Math.min(f.maxHp, f.hp + s.heal); }
@@ -1179,8 +1187,8 @@ function useItem(room, p, m) {
       take();
       const amt = h.id === 'witch' ? 600 : 300;
       heal(room, p.id, amt);
-      log(room, pname(room, p.id) + ' drinks a Healing Potion. +' + amt + '.', 'heal');
-      fx(room, 'drink', { pid: p.id, item: id });
+      log(room, pname(room, p.id) + ' drinks a Healing Potion. +' + amt + '.' + (h.id === 'witch' ? ' Brew doubles it.' : ''), 'heal');
+      fx(room, 'drink', { pid: p.id, item: id, amt, brew: h.id === 'witch' });
       break;
     }
     case 'hint': {
@@ -1229,7 +1237,7 @@ function useItem(room, p, m) {
       take();
       const roll = crypto.randomInt(100);
       let said;
-      if (roll < 18) { heal(room, p.id, 500); said = 'Delicious. +500 health.'; }
+      if (roll < 18) { const amt = h.id === 'witch' ? 1000 : 500; heal(room, p.id, amt); said = 'Delicious. +' + amt + ' health.' + (h.id === 'witch' ? ' (Brew doubled it.)' : ''); }
       else if (roll < 30) { me.hp = me.maxHp; said = 'Full health! Tastes like victory.'; }
       else if (roll < 45) { pay(room, p.id, 100); said = 'There were coins in it. +100 gold.'; }
       else if (roll < 58) { if (me.items.length < Heroes.MAX_ITEMS) { const it = pick(Heroes.ITEMS.filter(i => i.id !== 'mystery')).id; me.items.push(it); said = 'It turns into a ' + Heroes.item(it).name + '!'; } else said = 'It tried to become something, but your bag is full.'; }
@@ -1259,6 +1267,24 @@ function gift(room, p, m) {
   me.stats.gifts++;
   log(room, pname(room, p.id) + ' gives ' + Heroes.item(id).name + ' to ' + pname(room, to) + '.', 'gift');
   fx(room, 'gift', { from: p.id, to, item: id });
+}
+// Get rid of an item: at a shop it sells back for half price, anywhere else it's thrown away.
+function drop(room, p, m) {
+  const g = room.game, me = P(g, p.id);
+  if (!g || !me || me.left) return;
+  const id = String(m.item || '');
+  const i = me.items.indexOf(id), it = Heroes.item(id);
+  if (i < 0 || !it) return;
+  me.items.splice(i, 1);
+  if (g.phase === 'shop' && g.shop) {
+    const back = Math.floor(it.price / 2);
+    me.coins += back; me.stats.spent -= back;
+    log(room, pname(room, p.id) + ' sells a ' + it.name + ' for ' + back + ' gold.', 'item');
+    fx(room, 'sell', { pid: p.id, item: id, coins: back });
+  } else {
+    log(room, pname(room, p.id) + ' throws away a ' + it.name + '.', 'item');
+    fx(room, 'toss', { pid: p.id, item: id });
+  }
 }
 function ability(room, p, m) {
   const g = room.game, me = P(g, p.id), q = g.q;
@@ -1407,6 +1433,14 @@ function botTick(room) {
       continue;
     }
     if (me.hp < me.maxHp * 0.35 && me.items.includes('heal') && g.phase !== 'result') { useItem(room, p, { item: 'heal' }); changed = true; }
+    // Bots use their tap items and abilities too, so nothing they carry just sits in the bag.
+    if (g.phase === 'question' && g.q && !g.q.done && g.fight) {
+      const q = g.q, f = g.fight, every = f.strike.every || 3;
+      if (me.hero === 'mage' && !me.used.clair && ['mc', 'double', 'hidden'].includes(q.t) && Date.now() - q.asked > 1200 / SPEED) { ability(room, p, {}); changed = true; }
+      if (me.items.includes('decoy') && !f.decoy && (f.qCount + 1) % every === 0) { useItem(room, p, { item: 'decoy' }); changed = true; }
+      if (me.items.includes('hint') && !q.hints[id] && ['mc', 'double', 'riddle'].includes(q.t) && chance(0.35)) { useItem(room, p, { item: 'hint' }); changed = true; }
+    }
+    if (me.items.includes('mystery') && me.hp < me.maxHp * 0.6 && g.phase !== 'result' && chance(0.3)) { useItem(room, p, { item: 'mystery' }); changed = true; }
     if (g.phase === 'fork' && g.fork && g.fork.votes[id] == null) {
       const want = g.fork.options.findIndex(o => o.kind === 'shop');
       vote(room, p, want >= 0 && me.coins >= 150 && me.items.length < 2 ? want : crypto.randomInt(2));
@@ -1736,6 +1770,7 @@ function onMessage(ws, m) {
     case 'answer': if (g) answer(room, p, m); break;
     case 'use': if (g) useItem(room, p, m); break;
     case 'gift': if (g) gift(room, p, m); break;
+    case 'drop': if (g) drop(room, p, m); break;
     case 'ability': if (g) ability(room, p, m); break;
     case 'buy': if (g) buy(room, p, m); break;
     case 'done': if (g) shopDone(room, p); break;
@@ -1794,4 +1829,4 @@ setInterval(() => {
 if (require.main === module) {
   server.listen(PORT, () => console.log('Legendary Friends on port ' + PORT + ' (' + Q.ALL.length + ' questions, build ' + BUILD + ')'));
 }
-module.exports = { server, rooms, packRoom, restoreRoom, _t: { Q, Heroes, Worlds } };
+module.exports = { server, rooms, packRoom, restoreRoom, _t: { Q, Heroes, Worlds, rules: { hurt, rightAnswer, pay, drop, doStrike, reviveCost, useItem, answer, ability } } };

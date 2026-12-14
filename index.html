@@ -178,7 +178,8 @@ body::before { content: ''; position: fixed; inset: 0; background: radial-gradie
 .bagrow .info { flex: 1; min-width: 0; }
 .bagrow .info b { display: block; font: 800 13px/1.2 var(--display); }
 .bagrow .info small { display: block; font: 400 12px/1.3 var(--text); color: var(--muted); }
-.bagrow .btn { font-size: 11px; padding: 9px 10px; flex: none; clip-path: var(--ingot8); }
+.bagrow .acts { flex: none; display: flex; flex-direction: column; gap: 5px; }
+.bagrow .btn { font-size: 11px; padding: 8px 10px; flex: none; clip-path: var(--ingot8); width: 74px; }
 .empty { text-align: center; color: var(--muted); font: italic 400 15px/1.4 var(--serif); padding: 14px; }
 
 /* ---- down */
@@ -659,7 +660,7 @@ body::before { content: ''; position: fixed; inset: 0; background: radial-gradie
     var g = G(), w = g.worldInfo, sh = g.shop, done = sh.done[me.id];
     var h = '<div class="kick">' + esc(w.shop.title.toUpperCase()) + '</div><p class="story">“' + esc(sh.line) + '”</p>' + clockHtml();
     h += sh.items.map(function (id) { var it = H.item(id), can = me.coins >= it.price && (me.items || []).length < H.MAX_ITEMS; return '<div class="ware" data-key="w' + id + '">' + F.emo(it.emoji) + '<div class="info"><b>' + esc(it.name) + '</b><small>' + esc(it.about) + '</small></div><button class="btn sm' + (can ? '' : ' ghost') + '" data-a="buy" data-v="' + id + '"' + (can ? '' : ' disabled') + '>◉ ' + it.price + '</button></div>'; }).join('');
-    h += '<p class="note">Bag: ' + (me.items || []).length + ' of ' + H.MAX_ITEMS + '. Give items to teammates from the BAG tab.</p>';
+    h += '<p class="note">Bag: ' + (me.items || []).length + ' of ' + H.MAX_ITEMS + '. Sell things you don’t want (half price) or give them to teammates from the BAG tab.</p>';
     h += '<button class="btn ' + (done ? 'ghost' : 'accent') + '" data-a="done" style="width:100%;margin-top:8px"' + (done ? ' disabled' : '') + '>' + (done ? 'Waiting for the others…' : 'I’m done shopping') + '</button>';
     if (me.isCaptain) h += '<button class="btn ghost sm" data-a="h" data-v="leaveShop" style="width:100%;margin-top:8px">Everyone’s done: move on</button>';
     return card('shop', h) + (me.down ? downCard() : '');
@@ -679,11 +680,14 @@ body::before { content: ''; position: fixed; inset: 0; background: radial-gradie
     var counts = {}; items.forEach(function (id) { counts[id] = (counts[id] || 0) + 1; });
     var h = '<div class="card panel" data-key="bag"><h3><span>YOUR BAG</span><small>' + items.length + ' of ' + H.MAX_ITEMS + '</small></h3>';
     if (!items.length) h += '<p class="empty">Nothing yet. Shops and treasure fill it.</p>';
+    var selling = S.phase === 'shop' && g.shop;
+    if (items.length >= H.MAX_ITEMS) h += '<p class="note" style="color:var(--gold)">Your bag is full, so new loot can’t fit. ' + (selling ? 'Sell' : 'Toss, give or use') + ' something to make room.</p>';
     Object.keys(counts).forEach(function (id) {
       var it = H.item(id), canUse = it.use !== 'passive' && !me.down && !(it.use === 'question' && S.phase !== 'question');
       if (id === 'decoy' && (!g.fight || g.fight.decoy || ['question', 'result', 'strike', 'enter', 'between'].indexOf(S.phase) < 0)) canUse = false;
-      h += '<div class="bagrow" data-key="b' + id + '">' + F.emo(it.emoji) + '<div class="info"><b>' + esc(it.name) + (counts[id] > 1 ? ' ×' + counts[id] : '') + '</b><small>' + esc(it.about) + (it.use === 'passive' ? ' Works on its own.' : '') + '</small></div>' +
-        (it.use !== 'passive' ? '<button class="btn sm' + (canUse ? '' : ' ghost') + '" data-a="use" data-v="' + id + '"' + (canUse ? '' : ' disabled') + '>Use</button>' : '') + '<button class="btn ghost sm" data-a="giveWho" data-v="' + id + '">Give</button></div>';
+      h += '<div class="bagrow" data-key="b' + id + '">' + F.emo(it.emoji) + '<div class="info"><b>' + esc(it.name) + (counts[id] > 1 ? ' ×' + counts[id] : '') + '</b><small>' + esc(it.about) + (it.use === 'passive' ? ' Works on its own, the first time you need it.' : '') + '</small></div><div class="acts">' +
+        (it.use !== 'passive' ? '<button class="btn sm' + (canUse ? '' : ' ghost') + '" data-a="use" data-v="' + id + '"' + (canUse ? '' : ' disabled') + '>Use</button>' : '') + '<button class="btn ghost sm" data-a="giveWho" data-v="' + id + '">Give</button>' +
+        (selling ? '<button class="btn ghost sm" data-a="drop" data-v="' + id + '">Sell ◉' + Math.floor(it.price / 2) + '</button>' : '<button class="btn ghost sm" data-a="drop" data-v="' + id + '">Toss</button>') + '</div></div>';
     });
     var buffs = Object.keys(me.buffs || {});
     if (buffs.length) h += '<p class="note">Armed: ' + buffs.map(function (b) { return H.item(b) ? H.item(b).emoji + ' ' + H.item(b).name : b; }).join(', ') + '.</p>';
@@ -746,6 +750,10 @@ body::before { content: ''; position: fixed; inset: 0; background: radial-gradie
         case 'gift': if (e.to === me.id) { sfx.coin(); toast(pname(e.from) + ' gave you ' + (H.item(e.item) || {}).name + '!'); } break;
         case 'buy': if (e.pid === me.id) sfx.coins(); break;
         case 'drink': if (e.pid === me.id) sfx.drink(); break;
+        case 'sell': if (e.pid === me.id) { sfx.coins(); toast('Sold for ' + e.coins + ' gold.'); } break;
+        case 'toss': if (e.pid === me.id) toast((H.item(e.item) || {}).name + ' tossed.'); break;
+        case 'blocked': if (e.pid === me.id) { sfx.ping(); pop('good', '🛡️ BLOCKED', 'Your Shield took the hit', 1600); } break;
+        case 'phase': if (e.pid === me.id) pop('good', '👻 PHASED', 'The strike went right through you', 1600); break;
         case 'victory': sfx.victory(e.boss); break;
         case 'enter': sfx.enter(e.boss); break;
         case 'wipe': sfx.defeat(); break;
@@ -786,6 +794,12 @@ body::before { content: ''; position: fixed; inset: 0; background: radial-gradie
       case 'type': typeGo(); break;
       case 'use': send({ t: 'use', item: v }); break;
       case 'giveWho': giveWho(v); break;
+      case 'drop': {
+        var di = H.item(v), sell = S.phase === 'shop';
+        if (!di) break;
+        F.confirm(sell ? 'Sell ' + di.name + '?' : 'Toss ' + di.name + '?', sell ? 'The shopkeeper pays ' + Math.floor(di.price / 2) + ' gold for it.' : 'It’s gone for good. (At a shop you can sell it for half price instead.)', sell ? 'Sell' : 'Toss', !sell).then(function (ok) { if (ok) send({ t: 'drop', item: v }); });
+        break;
+      }
       case 'ability': send({ t: 'ability' }); break;
       case 'buy': send({ t: 'buy', item: v }); break;
       case 'done': send({ t: 'done' }); break;

@@ -1047,6 +1047,8 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-f
   }
   function redFlash() { var f = $('#flash'); f.classList.remove('on'); f.classList.add('red'); void f.offsetWidth; f.classList.add('on'); setTimeout(function () { f.classList.remove('red'); }, 600); }
 
+  // What an ability or item looks like when it fires.
+  var NOTE = { 'Quickdraw': '🔫 QUICKDRAW ×2', 'Drain': '🩸 DRAIN +60', 'Double-Damage Scroll': '📜 DOUBLE DAMAGE' };
   // The party's turn: reveal, call the hit, every hero who hit charges in, the monster reels.
   function roundTimeline() {
     fxClear();
@@ -1066,7 +1068,7 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-f
       order.forEach(function (id) { var x = r.by[id]; if (!x || x.out || x.ok) return; FX.hero[id] = Object.assign(FX.hero[id] || {}, { filter: 'saturate(.6) brightness(.8)' }); });
       losers.forEach(function (id, k) {
         var x = r.by[id];
-        setTimeout(function () { FX.hero[id] = Object.assign(FX.hero[id] || {}, { hp: g.players[id].hp, anim: 'hurtF .5s ease-out both' }); popOnHero(id, '−' + x.lost + (g.players[id].down ? ' · DOWN' : ''), g.players[id].down ? '#ff5a2a' : '#ff8a7a', g.players[id].down ? 44 : 56); sfx.hurt(); applyFx(); }, k * 90);
+        setTimeout(function () { FX.hero[id] = Object.assign(FX.hero[id] || {}, { hp: g.players[id].hp, anim: 'hurtF .5s ease-out both' }); popOnHero(id, '−' + x.lost + (g.players[id].down ? ' · DOWN' : x.saved === 'armor' ? ' ⚙️' : ''), g.players[id].down ? '#ff5a2a' : '#ff8a7a', g.players[id].down ? 44 : 56); sfx.hurt(); applyFx(); }, k * 90);
       });
       if (!total) sfx.wrong();
       applyFx();
@@ -1079,7 +1081,9 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-f
       fxAt(t + 330, function () {
         FX.mon.hp = Math.max(0, FX.mon.hp - x.dmg); FX.mon.anim = 'recoilF .5s ease-out both'; FX.mon.filter = 'brightness(2.2) sepia(.4)';
         fxSlash(); shakeStage(); fxPop(1540, 380, '−' + F.num(x.dmg), '#ffe9a8', 84); sfx.hit(false);
-        if (x.gold) setTimeout(function () { popOnHero(id, '+' + x.gold + ' ◉', '#e6c774', 36); sfx.coin(); }, 200);
+        if (x.gold) setTimeout(function () { popOnHero(id, '+' + x.gold + ' ◉' + ((x.notes || []).indexOf('Bounty') >= 0 ? ' BOUNTY ×2' : ''), '#e6c774', 36); sfx.coin(); }, 200);
+        var tags = (x.notes || []).filter(function (n) { return n !== 'Bounty'; }).map(function (n) { return NOTE[n] || n.toUpperCase(); });
+        if (tags.length) fxPop(1540, 250, tags.join(' · '), '#5fd47a', 46);
         applyFx();
       });
       fxAt(t + 480, function () { FX.mon.filter = ''; applyFx(); });
@@ -1112,9 +1116,10 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-f
         if (!x) return;
         if (x.shielded) { FX.hero[id] = Object.assign(FX.hero[id] || {}, { anim: 'hurtF .5s ease-out both' }); popOnHero(id, '🛡️ SHIELD WALL', '#5fd47a', 32); return; }
         if (x.coins != null) { FX.hero[id] = Object.assign(FX.hero[id] || {}, { anim: 'hurtF .5s ease-out both' }); popOnHero(id, x.coins ? '−' + x.coins + ' ◉' : 'EMPTY POCKETS', x.coins ? '#ff8a7a' : '#c9c1b2', 44); return; }
-        if (!x.hp) { popOnHero(id, p.buffs && p.buffs.indexOf('shield') >= 0 ? '🛡️ BLOCKED' : 'DODGED', '#5fd47a', 36); return; }
+        if (!x.hp) { popOnHero(id, x.saved === 'shield' ? '🛡️ BLOCKED' : x.saved === 'phase' ? '👻 PHASED' : 'DODGED', '#5fd47a', 36); return; }
         FX.hero[id] = Object.assign(FX.hero[id] || {}, { hp: p.hp, anim: 'hurtF .5s ease-out both', filter: p.down ? '' : 'brightness(1.6) sepia(.5) hue-rotate(-30deg)' });
-        popOnHero(id, '−' + x.hp + (p.down ? ' · DOWN' : ''), p.down ? '#ff5a2a' : '#ff8a7a', p.down ? 44 : 60);
+        popOnHero(id, '−' + x.hp + (p.down ? ' · DOWN' : x.saved === 'armor' ? ' ⚙️ ARMOR' : ''), p.down ? '#ff5a2a' : '#ff8a7a', p.down ? 44 : 60);
+        if (x.wall) setTimeout(function () { popOnHero(id, '🛡️ SHIELD WALL', '#5fd47a', 30); }, 500);
       });
       if (st.heal) { FX.mon.hp = f.hp; fxPop(1540, 380, '+' + F.num(st.heal), '#5fd47a', 64); }
       applyFx();
@@ -1141,12 +1146,13 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-f
         case 'strike': strikeTimeline(); break;
         case 'down': sfx.down(); banner(nameOf(e.pid) + ' IS DOWN', 1500, 'bad'); break;
         case 'revive': sfx.dice(); setTimeout(function () { sfx.revive(); banner(nameOf(e.pid) + ' ROLLS A ' + e.roll, 1800, e.nat20 ? 'good' : '', e.nat20 ? 'NATURAL 20! FULL HEALTH, AND THE DICE PAY' : 'BACK UP WITH ' + e.hp + ' HEALTH'); floatAt(plateOf(e.pid), '+' + e.hp, 'heal'); }, 700); break;
-        case 'autorevive': sfx.revive(); banner(nameOf(e.pid) + ' GETS BACK UP', 1500, 'good'); floatAt(plateOf(e.pid), 'REVIVED', 'heal'); break;
-        case 'phase': floatAt(plateOf(e.pid), 'PHASED', 'heal'); break;
-        case 'blocked': floatAt(plateOf(e.pid), 'BLOCKED', 'heal'); break;
+        case 'autorevive': sfx.revive(); banner(nameOf(e.pid) + ' GETS BACK UP', 1500, 'good', e.how === 'oxygen' ? '🚀 OXYGEN RESERVE' : '🪽 AUTO-REVIVE'); floatAt(plateOf(e.pid), 'REVIVED', 'heal'); break;
+        case 'phase': case 'blocked': break;   // the strike timeline labels these
+        case 'sell': sfx.coins(); floatAt(plateOf(e.pid), '+' + e.coins + ' ◉', 'gold'); break;
+        case 'toss': floatAt(plateOf(e.pid), '🗑️', 'gold'); break;
         case 'second': floatAt(plateOf(e.pid), 'SECOND CHANCE', 'gold'); sfx.ping(); break;
         case 'clair': sfx.drink(); banner('CLAIRVOYANCE', 1400, '', 'ONE WRONG ANSWER VANISHES'); break;
-        case 'drink': sfx.drink(); floatAt(plateOf(e.pid), (H.item(e.item) || {}).emoji || '🧪', 'heal'); break;
+        case 'drink': sfx.drink(); floatAt(plateOf(e.pid), ((H.item(e.item) || {}).emoji || '🧪') + (e.amt ? ' +' + e.amt : '') + (e.brew ? ' BREW ×2' : ''), 'heal'); break;
         case 'arm': sfx.ping(); floatAt(plateOf(e.pid), (H.item(e.item) || {}).emoji || '✨', 'gold'); break;
         case 'time': sfx.ping(); banner('+10 SECONDS', 1300, 'good'); break;
         case 'decoy': sfx.ping(); banner('SCARECROW PLANTED', 1500, 'good'); break;
