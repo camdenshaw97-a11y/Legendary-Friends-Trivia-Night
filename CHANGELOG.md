@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.6.1 — Dec 14, 2026
+
+**TV screens fit**
+- The question panel during a fight is a fixed size, and anything that didn't fit was cut off: the bottom rows of a big List It, the last answers of a Hidden Question with seven or eight answers, the second row of picture cards (and their TRUE/FALSE labels), long questions. Every panel on the TV now shrinks its contents to fit when they'd spill over, so nothing is ever cut off.
+- List It lays its slots out in 3 columns past 6 answers and 4 columns past 12, so the long lists (up to 14) stay readable instead of shrinking to nothing. Hidden questions with more than 6 answers use 3 columns.
+- Big headings ("ROLL FOR YOUR LIVES", long monster names) stay on one line and shrink to fit the card instead of wrapping under the next line.
+- The battle strip ("JACK THE LANTERN GOES DOWN!", "STRIKES BACK") used to stay on screen after the round, sitting on top of the Victory, Roll for your lives and Party falls cards. It now clears when the fight moves on.
+- The extra "EVERYONE IS DOWN" banner that covered the Roll for your lives card is gone (the card says it).
+- With 7 or 8 heroes, the party plates at the bottom cut names short (BARTHO…). Names now shrink to fit their plate.
+- The end screen with 8 heroes no longer runs off the top and bottom.
+
+**Phones**
+- The Sell button in the bag fits on one line.
+
 ## 1.6 — Dec 14, 2026
 
 **Items now work on their own, like the bag says**

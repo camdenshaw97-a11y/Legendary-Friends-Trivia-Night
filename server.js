@@ -1829,4 +1829,4 @@ setInterval(() => {
 if (require.main === module) {
   server.listen(PORT, () => console.log('Legendary Friends on port ' + PORT + ' (' + Q.ALL.length + ' questions, build ' + BUILD + ')'));
 }
-module.exports = { server, rooms, packRoom, restoreRoom, _t: { Q, Heroes, Worlds, rules: { hurt, rightAnswer, pay, drop, doStrike, reviveCost, useItem, answer, ability } } };
+module.exports = { server, rooms, packRoom, restoreRoom, _t: { Q, Heroes, Worlds, rules: { hurt, rightAnswer, pay, drop, doStrike, reviveCost, useItem, answer, ability }, dev: { pushAll, addBot, startGame, startFight, askQuestion, resolveQuestion, stopClock, startFork, arrive, victory, wipe, endGame, reviveWindow, leaveNode, nextWorld } } };

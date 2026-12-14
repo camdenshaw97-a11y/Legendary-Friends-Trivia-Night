@@ -125,6 +125,12 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-f
 .plate .mark.lock, .plate .mark.ok { background: var(--good2); box-shadow: 0 0 12px var(--good2); }
 .plate .mark.no { background: var(--bad2); box-shadow: 0 0 12px var(--bad2); }
 .plate.down { filter: saturate(.3) brightness(.7); }
+#party.tight { gap: 12px; padding: 0 24px 24px; }
+#party.tight .plate { padding: 14px 12px 12px; }
+#party.tight .plate .who { gap: 8px; }
+#party.tight .plate .med { font-size: 17px; }
+#party.tight .plate .nm b { font-size: 17px; letter-spacing: 0; }
+#party.tight .plate .nm small { font-size: 14px; }
 .plate.down .bar i { width: 0 !important; }
 .plate.off { opacity: .55; }
 .plate .tag { position: absolute; top: 0; padding: 4px 10px; font: 800 10px/1 var(--display); letter-spacing: .2em; clip-path: var(--trap); white-space: nowrap; }
@@ -192,6 +198,10 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-f
 @keyframes die { 0% { transform: rotate(0); opacity: 1; } 60% { transform: translateY(20%) rotate(40deg); opacity: 1; } 100% { transform: translateY(120%) rotate(110deg); opacity: 0; } }
 
 #qpanel, .enterCard, .strikeCard { position: absolute; left: 70px; top: 32px; width: 1130px; height: 560px; padding: 46px 54px; box-sizing: border-box; display: flex; flex-direction: column; clip-path: var(--oct28); }
+/* Shrink-to-fit: when a panel's content is taller than the panel (a long question, a big list,
+   eight heroes on the end screen), fitBox() lowers --z until it all shows. */
+#qpanel > *, .enterCard > *, .strikeCard > *, .center > * { zoom: var(--z, 1); flex-shrink: 0; }
+.center { max-height: 100%; overflow: hidden; }
 #qpanel .qhead { display: flex; align-items: center; gap: 18px; margin-bottom: 20px; }
 #qpanel .qhead .tbadge { font-size: 15px; }
 #qpanel .qhead .pack { font: 600 14px/1 var(--display); letter-spacing: .3em; color: var(--muted2); white-space: nowrap; }
@@ -212,10 +222,18 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-f
 .opt2 .hold { position: absolute; right: 16px; top: -4px; display: flex; gap: 6px; }
 .opt2 .hold .med { font-size: 16px; }
 .opt2.out { opacity: .4; }
+.opts.many { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.opts.many .opt2, #stage.fight .opts.many .opt2 { font-size: 24px; padding: 10px 16px; gap: 12px; }
+.opts.many .opt2 .let, #stage.fight .opts.many .opt2 .let { width: 42px; height: 42px; font-size: 17px; }
 .opt2.out::after { content: 'NOT IT'; position: absolute; right: 26px; top: 50%; transform: translateY(-50%) rotate(-6deg); font: 800 30px/1 var(--display); color: var(--bad); letter-spacing: .1em; }
 .hiddenNote { font: italic 400 28px/1.4 var(--serif); color: var(--ink3); margin: 0 0 22px; }
 .hiddenNote b { color: var(--gold); font-style: normal; font-weight: 600; }
 .slots { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; flex: 1; align-content: start; }
+.slots.c3 { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.slots.c4 { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.slots.c3 .slot, .slots.c4 .slot { height: auto; min-height: 52px; padding: 6px 12px; gap: 10px; font-size: 26px; }
+.slots.c4 .slot { font-size: 23px; }
+.slots.c3 .slot .n, .slots.c4 .slot .n { width: 30px; height: 30px; font-size: 13px; }
 .slot { position: relative; display: flex; align-items: center; gap: 14px; height: 72px; padding: 0 22px; clip-path: var(--cut12); background: var(--slab2); box-shadow: inset 0 1px 0 #fff2; font: 600 28px/1.2 var(--text); color: var(--muted); }
 .slot .n { flex: none; width: 40px; height: 40px; clip-path: var(--diamond); background: var(--pit); display: inline-flex; align-items: center; justify-content: center; font: 800 16px/1 var(--display); color: var(--muted); }
 .slot > span:not(.n):not(.med) { flex: 1; }
@@ -251,6 +269,7 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-f
 .typed .med { font-size: 14px; }
 .enterCard { justify-content: center; padding: 50px 64px; }
 .enterCard .kicker { font-size: 20px; letter-spacing: .45em; margin-bottom: 18px; }
+.enterCard h2, .strikeCard h2 { white-space: nowrap; }
 .enterCard h2 { font: 800 100px/1 var(--display); color: var(--ink); text-shadow: 0 -1px 0 #fff3, 0 6px 0 #000; margin: 0 0 22px; letter-spacing: .03em; }
 .enterCard .story { font-size: 32px; }
 .enterCard .asks { margin-top: 26px; display: flex; gap: 12px; flex-wrap: wrap; }
@@ -357,6 +376,8 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-f
 #stage.fight .opt2 { font-size: 30px; padding: 0 24px; gap: 20px; }
 #stage.fight .opt2 .let { width: 54px; height: 54px; font-size: 22px; }
 #stage.fight .slot { height: 64px; font-size: 26px; }
+#stage.fight .slots.c3 .slot, #stage.fight .slots.c4 .slot { height: auto; min-height: 50px; font-size: 25px; }
+#stage.fight .slots.c4 .slot { font-size: 22px; }
 #stage.fight .pcard .pic { font-size: 84px; }
 #stage.fight .pcard .lbl { font-size: 20px; }
 #stage.fight .tot .word { font-size: 100px; }
@@ -792,8 +813,13 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-f
     F.morph($('#party'), h);
     var n = g.order.filter(function (id) { return !g.players[id].left; }).length;
     $('#party').style.setProperty('--n', n);
+    $('#party').classList.toggle('tight', n > 6);
     document.querySelectorAll('#party .plate').forEach(function (pl) { pl.style.width = (n > 7 ? 214 : n > 6 ? 240 : 250) + 'px'; });
+    fitPlates();
   }
+
+  // Long names shrink to fit their plate instead of being cut off. Only while the plates show.
+  function fitPlates() { document.querySelectorAll('#party .plate .nm b').forEach(function (b) { if (b.offsetWidth) F.fit(b, 12); }); }
 
   /* ------------------------------------------------------------ main */
   var mainKey = null;
@@ -841,14 +867,45 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-f
         h = endHtml(s);
         break;
     }
+    var wasFight = stage.classList.contains('fight');
     stage.classList.toggle('fight', inFight(ph) && !!g.fight);
+    if (wasFight && !stage.classList.contains('fight')) fitPlates();
     F.morph(main, h);
     if ((ph === 'question' || ph === 'result' || ph === 'strike') && g.q) { var qt = main.querySelector('.qtext'); if (qt) F.fit(qt, 22); }
+    main.querySelectorAll('.enterCard h2, .strikeCard h2').forEach(fitLine);
+    main.querySelectorAll('#qpanel, .enterCard, .strikeCard, .center').forEach(function (el) { fitBox(el); });
     if (ph === 'between') { var st0 = $('#strip'); if (!st0 || st0.textContent !== 'NEXT QUESTION') fxStrip('NEXT QUESTION', '#d4a84b'); }
-    if (ph !== 'result' && ph !== 'strike' && ph !== 'between') { fxClear(); if (ph === 'question') { FX.panel.dim = false; fxStrip(null); } }
+    // The battle strip belongs to the round and the monster's turn; any other screen starts clean,
+    // so "GOES DOWN!" or "STRIKES BACK" never sits on top of the victory or revive card.
+    if (ph !== 'result' && ph !== 'strike' && ph !== 'between') { fxClear(); FX.panel.dim = false; fxStrip(null); }
     applyFx();
   }
 
+  // Lower the panel's --z (a zoom on its children) until nothing spills out of it.
+  // A one-line heading: shrink its type until it fits the width of its card.
+  function fitLine(el) {
+    var box = el.parentElement, cs = getComputedStyle(box);
+    box.style.setProperty('--z', '1');
+    el.style.fontSize = '';
+    var room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), size = parseFloat(getComputedStyle(el).fontSize), guard = 0;
+    el.style.display = 'inline-block';
+    while (el.offsetWidth > room && size > 36 && guard++ < 40) { size -= 3; el.style.fontSize = size + 'px'; }
+    el.style.display = '';
+  }
+  // Measured from the children's boxes, since a centred panel spills over its top as well as its bottom.
+  function fitBox(el) {
+    var z = 1;
+    el.style.setProperty('--z', '1');
+    function over() {
+      var kids = [].filter.call(el.children, function (c) { var p = getComputedStyle(c).position; return p !== 'absolute' && p !== 'fixed' && c.offsetParent !== null; });
+      if (!kids.length) return false;
+      var r = el.getBoundingClientRect(), cs = getComputedStyle(el), k = r.height / (el.offsetHeight || 1);
+      var top = r.top + parseFloat(cs.paddingTop) * k - 1, bottom = r.bottom - parseFloat(cs.paddingBottom) * k + 1;
+      var a = kids[0].getBoundingClientRect().top, b = kids[kids.length - 1].getBoundingClientRect().bottom;
+      return a < top || b > bottom || el.scrollHeight > el.clientHeight + 2;
+    }
+    while (over() && z > 0.5) { z = Math.round((z - 0.04) * 100) / 100; el.style.setProperty('--z', String(z)); }
+  }
   var FIGHT_PHASES = ['enter', 'between', 'question', 'result', 'strike', 'revive', 'victory', 'wipe'];
   function inFight(ph) { return FIGHT_PHASES.indexOf(ph) >= 0; }
 
@@ -934,7 +991,7 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-f
         break;
       case 'hidden':
         body = (done ? '<div class="qtext sm">' + esc(q.text) + '</div>' : '<p class="hiddenNote">📣 <b>' + esc(nameOf(q.reader)) + '</b> has the question. Everyone else is holding one of these answers. Whoever has the right one: shout it and tap it!</p>') +
-          '<div class="opts">' + q.opts.map(function (o, i) {
+          '<div class="opts' + (q.opts.length > 6 ? ' many' : '') + '">' + q.opts.map(function (o, i) {
             var holders = Object.keys(q.holders).filter(function (id) { return q.holders[id] === i; });
             var cls = (q.out.indexOf(i) >= 0 ? ' out' : '') + (q.struck.indexOf(i) >= 0 ? ' struck' : '') + (done && q.right === i ? ' right' : '');
             return '<div class="opt2' + cls + '" data-key="h' + i + '"><div class="hold">' + holders.map(function (id) { return med(id); }).join('') + '</div><span class="let">' + LET[i] + '</span><span>' + esc(o) + '</span></div>';
@@ -950,7 +1007,7 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-f
           else if (done && q.all) slots.push('<div class="slot miss" data-key="s' + k + '"><span class="n">' + (k + 1) + '</span>' + esc(q.all[k]) + '</div>');
           else slots.push('<div class="slot" data-key="s' + k + '"><span class="n">' + (k + 1) + '</span>…</div>');
         }
-        body = '<div class="qtext sm">' + esc(q.text) + (q.n < q.total ? ' <span style="color:var(--ink3);font-size:.6em">(any ' + q.n + ')</span>' : '') + '</div><div class="slots">' + slots.join('') + '</div>';
+        body = '<div class="qtext sm">' + esc(q.text) + (q.n < q.total ? ' <span style="color:var(--ink3);font-size:.6em">(any ' + q.n + ')</span>' : '') + '</div><div class="slots c' + (q.total > 12 ? 4 : q.total > 6 ? 3 : 2) + '">' + slots.join('') + '</div>';
         break;
       }
       case 'picture':
@@ -1164,7 +1221,7 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-f
         case 'treasure': sfx.coins(); break;
         case 'victory': fxStrip(null); if (e.boss) { confettiBurst(); } break;
         case 'worldDone': sfx.victory(true); break;
-        case 'allDown': sfx.down(); banner('EVERYONE IS DOWN', 2200, 'bad', 'ROLL FOR YOUR LIVES'); break;
+        case 'allDown': sfx.down(); break;
         case 'wipe': sfx.defeat(); break;
         case 'retry': sfx.enter(false); banner('RISE AGAIN', 1800, 'good'); break;
         case 'leftGame': banner(nameOf(e.pid) + ' LEFT THE PARTY', 1600, 'bad'); break;
