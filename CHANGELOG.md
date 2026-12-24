@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11 — December 23, 2026
+
+- **Black Pack** (new pack, 57 questions, every question type). Food, family, church, hair, music, TV and sayings, with just a little history. It is written to be funny and playable for the whole table, whoever is sitting at it.
+- Like the other packs here, it is on by default; tap it off on the TV before a run to leave it out. A TV that remembers its settings from an earlier game keeps those, so tap it on there the first time.
+
 ## 1.10 — December 19, 2026
 
 - **Phones only.** No TV needed any more. On the join screen, type your name and tap **No TV? Start a phones-only game**: that phone starts the room and joins it, and everyone else joins with its code as usual.

@@ -15,7 +15,7 @@
  */
 const path = require('path');
 
-const PACK_FILES = ['general', 'sports', 'screen', 'food', 'science', 'history', 'pop', 'words', 'holidays', 'latenight'];
+const PACK_FILES = ['general', 'sports', 'screen', 'food', 'science', 'history', 'pop', 'words', 'holidays', 'black', 'latenight'];
 const TYPES = ['mc', 'double', 'hidden', 'list', 'picture', 'tot', 'riddle'];
 
 function clean(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }

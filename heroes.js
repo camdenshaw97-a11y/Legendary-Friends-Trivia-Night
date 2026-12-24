@@ -83,6 +83,7 @@
     { id: 'pop', name: 'Pop Culture & Tech', blurb: 'Phones, games, memes' },
     { id: 'words', name: 'Words', blurb: 'Language and letters' },
     { id: 'holidays', name: 'Holidays & Family', blurb: 'Turkey, tinsel and relatives' },
+    { id: 'black', name: 'Black Pack', blurb: 'Cookouts, church and R&B' },
     { id: 'latenight', name: 'Late Night', blurb: 'Adults only', adult: true }
   ];
 
