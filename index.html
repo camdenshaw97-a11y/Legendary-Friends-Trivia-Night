@@ -38,6 +38,52 @@ body::before { content: ''; position: fixed; inset: 0; background: radial-gradie
 #deskTv a { color: var(--gold); }
 @media (min-width: 900px) and (hover: hover) { #deskTv { display: block; } }
 
+/* ---- top bar */
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -6px 0 12px; }
+.bar-l, .bar-r { display: flex; align-items: center; min-width: 0; }
+.bar-r { gap: 6px; flex: none; }
+.bar-l .mk { flex: none; width: 34px; height: 34px; margin-right: 8px; }
+.bar-l .mk svg { width: 100%; height: 100%; display: block; }
+.bar-l .words { font: 800 14px/1.1 var(--display); letter-spacing: .06em; color: var(--ink); text-shadow: 0 2px 0 #000; white-space: nowrap; }
+.bar-l .words i { display: block; font-style: normal; color: var(--gold); }
+@media (max-width: 379px) { .bar-l .words { display: none; } }
+.code-tag { font: 800 15px/1 var(--display); letter-spacing: .14em; padding: 9px 8px 9px 10px; color: var(--gold); background: var(--pit); box-shadow: inset 0 0 0 1px var(--edge); }
+.pt-wrap .pt-head h3, .pt-wrap .pt-help h4, #pt-pause b { font-weight: 800; }
+.pt-wrap .pt-head h3 { font-size: 20px; }
+.pt-wrap .pt-body { font-size: 17px; }
+.pt-wrap .pt-lab { font: 800 11px/1.3 var(--display); letter-spacing: .2em; color: var(--gold); }
+.pt-wrap .pt-b:not(.sm), #pt-pause .pt-b { font: 800 14px/1.25 var(--display); letter-spacing: .06em; }
+.pt-wrap .pt-val { font-weight: 800; font-size: 19px; min-width: 2.8em; }
+.pt-wrap .pt-btn, .topbar .pt-btn, #pt-pause .pt-btn { border-radius: 0; font-family: var(--display); }
+.pt-wrap .pt-in, .pt-wrap .pt-b.sm { border-radius: 0; }
+#pt-pause b { font-size: 46px; }
+
+/* ---- setting up the run */
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tile { display: block; width: 100%; box-sizing: border-box; min-width: 0; text-align: left; padding: 12px 14px; border: 0; clip-path: var(--cut10); background: var(--slab2); box-shadow: inset 0 1px 0 #fff2; color: var(--ink); font-family: var(--text); }
+button.tile { cursor: pointer; }
+.tile.w { grid-column: 1 / -1; }
+.tile small { display: block; font: 600 10px/1 var(--display); letter-spacing: .2em; color: var(--muted); margin-bottom: 7px; }
+.tile b { display: block; font: 600 17px/1.25 var(--text); color: var(--gold-hi); overflow-wrap: anywhere; }
+.share { display: flex; align-items: center; gap: 14px; }
+.share img { flex: none; width: 108px; height: 108px; background: #fff; padding: 6px; box-sizing: border-box; }
+.share .code { font: 800 32px/1 var(--display); letter-spacing: .16em; color: var(--gold); margin-bottom: 8px; }
+.share p { margin: 0 0 10px; font: 400 15px/1.35 var(--text); color: var(--ink3); }
+.plist .tag.cap { background: var(--gold-bg); color: var(--gold-ink); }
+.sbot { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--edge); }
+.sbot b { flex: 1; font: 800 14px/1.2 var(--display); }
+.sbot small { display: block; font: 400 14px/1.2 var(--text); color: var(--muted); }
+.sbot input { width: 100px; accent-color: var(--gold); }
+
+/* ---- the recap */
+.trail > div { padding: 11px 0; box-shadow: inset 0 -1px 0 #ffffff14; }
+.trail p { display: flex; align-items: baseline; gap: 8px; margin: 0 0 4px; font: 800 14px/1.25 var(--display); color: var(--ink); }
+.trail p span:nth-child(2) { flex: 1; min-width: 0; }
+.trail p em { font-style: normal; font-size: 11px; letter-spacing: .12em; color: var(--good); }
+.trail .lost p em { color: var(--bad); }
+.trail small { display: block; font: 400 15px/1.35 var(--text); color: var(--ink3); }
+.trail h5 { margin: 16px 0 2px; font: 800 11px/1.3 var(--display); letter-spacing: .2em; color: var(--gold); }
+
 /* ---- bars & cards */
 .bar2 { display: flex; align-items: center; justify-content: space-between; font: 600 12px/1 var(--display); letter-spacing: .2em; color: var(--muted); margin: 4px 4px 14px; }
 .bar2 b { color: var(--gold); }
@@ -76,7 +122,7 @@ body::before { content: ''; position: fixed; inset: 0; background: radial-gradie
 .plist .tag { font: 800 9px/1 var(--display); letter-spacing: .15em; background: var(--accent); color: #fff; padding: 3px 5px; clip-path: none; }
 
 /* ---- status */
-#status { position: sticky; top: 0; z-index: 10; padding: 10px 14px; margin: -18px -14px 12px; background: linear-gradient(var(--bg3) 70%, transparent); }
+#status { position: sticky; top: 0; z-index: 10; padding: 10px 14px; margin: -10px -14px 12px; background: linear-gradient(var(--bg3) 70%, transparent); }
 #status .in { max-width: 412px; margin: 0 auto; padding: 10px 14px; display: flex; align-items: center; gap: 10px; clip-path: var(--oct12); background: linear-gradient(165deg, #3a3440, #1a161f); }
 #status .med { font-size: 18px; }
 #status .mid { flex: 1; min-width: 0; }
@@ -112,7 +158,7 @@ body::before { content: ''; position: fixed; inset: 0; background: radial-gradie
 .readme .kick { color: var(--gold-ink); opacity: .75; font-weight: 800; letter-spacing: .3em; margin-bottom: 10px; }
 .readme .q { font-size: 22px; margin: 0; color: var(--gold-ink); }
 .tf { display: flex; gap: 10px; }
-.tf .btn { font-size: 24px; padding: 22px 0; }
+.tf .btn { flex: 1; font-size: 24px; padding: 22px 0; }
 .pcard { text-align: center; padding: 18px; clip-path: var(--oct12); background: var(--slab2); box-shadow: inset 0 1px 0 #fff2; margin-bottom: 12px; }
 .pcard .pic { font-size: 110px; line-height: 1; }
 .pcard .lbl { font: 800 16px/1.2 var(--display); margin-top: 10px; }
@@ -210,7 +256,7 @@ body::before { content: ''; position: fixed; inset: 0; background: radial-gradie
 .ranks > div { display: flex; align-items: center; gap: 10px; padding: 9px 4px; box-shadow: inset 0 -1px 0 #ffffff12; }
 .ranks .num { font: 800 13px/1 var(--display); color: var(--gold); width: 22px; flex: none; }
 .ranks .med { font-size: 13px; }
-.ranks span:not(.num) { flex: 1; font: 800 13px/1 var(--display); }
+.ranks > div > span:not(.num):not(.med) { flex: 1; font: 800 13px/1 var(--display); }
 .ranks small { color: var(--muted); font: 400 13px/1 var(--text); }
 
 /* ---- pops */
@@ -265,6 +311,7 @@ body::before { content: ''; position: fixed; inset: 0; background: radial-gradie
 <script src="/worlds.js"></script>
 <script src="/common.js"></script>
 <script src="/phones.js"></script>
+<script src="/party.js"></script>
 <script>
 (function () {
   'use strict';
@@ -333,6 +380,47 @@ body::before { content: ''; position: fixed; inset: 0; background: radial-gradie
     if (look) { F.applyLook(document.body, look); var m = document.querySelector('meta[name=theme-color]'); if (m) m.content = look.bg[2]; }
   }
 
+  /* ---------------------------------------------- the menu, pause and admin (party.js) */
+  function boss() { return !!(me && (me.isCaptain || (S.adm && S.adm.on))); }
+  function H_(a, more) { send(Object.assign({ t: 'h', a: a }, more || {})); }
+  var P = Party({
+    state: function () { return S; }, send: send, toast: toast, version: F.VERSION,
+    id: function () { return me && me.id; }, name: function () { return me ? me.name : 'Legendary Friends'; },
+    inGame: function () { return S.phase !== 'lobby'; },
+    paused: function () { return S.paused; }, canPause: boss,
+    leaveText: 'Your hero leaves the party. You can come back with the same name.',
+    sound: { muted: sfx.isMuted, toggle: function () { sfx.mute(!sfx.isMuted()); return sfx.isMuted(); } },
+    items: function () {
+      var g = S.game, mid = g && S.phase !== 'gameOver';
+      return [
+        mid && boss() && { label: 'Pause the game', run: function () { send({ t: 'pause', on: true }); } },
+        g && g.trail.length && { label: 'Fight by fight', run: function () { P.sheet('<div class="trail">' + trailHtml() + '</div>', 'Fight by fight'); } }
+      ];
+    },
+    help: function () {
+      return '<h4>The idea</h4><p>You’re one party on one side. Walk the road, answer trivia together, and take down the monsters of each world.</p>' +
+        '<h4>The path</h4><p>Vote on where to go: a fight, a shop, a rest or treasure. Most votes wins, and the captain breaks a tie.</p>' +
+        '<h4>A fight</h4><ol><li>The monster asks a question. Everyone answers on their own phone.</li><li>Right answers hit the monster and earn you gold. Wrong ones cost you health.</li><li>Every few questions the monster strikes the whole party.</li></ol>' +
+        '<h4>The questions</h4><ul>' + Object.keys(H.TYPES).map(function (k) { var t = H.TYPES[k]; return '<li><b>' + esc(t.name) + '.</b> ' + esc(t.blurb) + '</li>'; }).join('') + '</ul>' +
+        '<h4>If you go down</h4><p>Pay gold to roll the dice and get back up with that much health. Win the fight and the fallen get up for free. If everyone is down and nobody can pay, the party falls.</p>' +
+        '<h4>Heroes and items</h4><p>Each hero has one ability of their own. Items go in your bag: some you tap to use, others work by themselves when you need them. You can give items to teammates.</p>';
+    }
+  });
+  function bar(k) {
+    return '<div class="topbar" data-key="topbar"><div class="bar-l"><span class="mk">' + LOGOS[k] + '</span><span class="words">LEGENDARY<i>FRIENDS</i></span></div><div class="bar-r"><span class="code-tag">' + esc(S.code) + '</span>' + P.buttons() + '</div></div>';
+  }
+  var LOGOS = [F.logo(), F.logo()];      // one for each screen, made once so redraws leave them alone
+  function trailHtml() {
+    var world = '';
+    return S.game.trail.map(function (t) {
+      var by = Object.keys(t.by).filter(function (id) { return t.by[id] > 0; }).sort(function (a, b) { return t.by[b] - t.by[a]; });
+      var head = t.world === world ? '' : '<h5>' + esc(t.world.toUpperCase()) + '</h5>'; world = t.world;
+      return head + '<div class="' + (t.won ? '' : 'lost') + '"><p>' + F.emo(t.emoji) + '<span>' + esc(t.name) + (t.boss ? ' · boss' : '') + '</span><em>' + (t.won ? 'BEATEN' : 'GOT AWAY') + '</em></p><small>' +
+        t.asked + (t.asked === 1 ? ' question' : ' questions') + (t.won && t.falls ? ' · the party fell ' + (t.falls === 1 ? 'once' : t.falls + ' times') + ' first' : '') + '</small>' +
+        (by.length ? '<small>' + by.map(function (id) { return esc(pname(id)) + ' ' + F.num(t.by[id]); }).join(' · ') + ' damage</small>' : '') + '</div>';
+    }).join('');
+  }
+
   /* ------------------------------------------------------------- join */
   var codeIn = $('#code'), nameIn = $('#name');
   var qCode = (new URLSearchParams(location.search).get('code') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
@@ -372,7 +460,7 @@ body::before { content: ''; position: fixed; inset: 0; background: radial-gradie
     else if (!conn.send(h)) { joinBusy(false); $('#joinErr').textContent = 'Connecting… tap PLAY again in a moment.'; }
   }
   function backToJoin(msg) {
-    stopWaiting();
+    stopWaiting(); P.gone(); setWrap = null;
     S = null; me = null; hello = null; sess = null; ui = { tab: 'play', chatWith: null, picks: [], listed: [] };
     F.store.del('lf.me');
     joinBusy(false);
@@ -382,6 +470,7 @@ body::before { content: ''; position: fixed; inset: 0; background: radial-gradie
   }
 
   function onMessage(m) {
+    if (P.message(m)) return;
     if (m.t === 'joined') {
       joinBusy(false); stopWaiting(); waited = false;
       sess = { code: m.code, token: m.token, name: (sess && sess.name) || nameIn.value.trim().toUpperCase(), at: Date.now() };
@@ -431,12 +520,14 @@ body::before { content: ''; position: fixed; inset: 0; background: radial-gradie
     if (has.restored) toast('We’re back. Right where we left off.');
     if (has.loaded) toast('Picked up where you left off. Welcome back.');
     chatPings();
-    if (S.phase === 'lobby') { renderLobby(); show('lobby'); return; }
+    if (S.phase === 'lobby') { renderLobby(); show('lobby'); paintSet(); P.refresh(); return; }
+    if (setWrap) { P.close(setWrap); setWrap = null; }
     show('play');
     var g = G(), qid = g.q ? g.q.id : null;
     if (qid !== lastQ) { ui.picks = []; ui.listed = []; lastQ = qid; }
     fxPhone(fresh);
     renderPlay();
+    P.refresh();
   }
 
   /* ----------------------------------------------------------- chat bookkeeping */
@@ -460,22 +551,76 @@ body::before { content: ''; position: fixed; inset: 0; background: radial-gradie
   /* ------------------------------------------------------------ lobby */
   function renderLobby() {
     var mine = H.heroById(me.hero);
-    var h = '<div class="bar2"><span>ROOM <b>' + esc(S.code) + '</b></span><span>' + esc(me.name) + (me.isCaptain ? ' · <b>CAPTAIN</b>' : '') + '</span></div>';
+    var h = bar(0);
+    if (me.isCaptain) h += startBtn();
     h += '<div class="card panel" data-key="pick"><h3><span>PICK YOUR HERO</span><small>Tap to change</small></h3><div class="heroes">' + H.HEROES.map(function(x) {
       var taken = S.players.filter(function (p) { return p.hero === x.id && p.id !== me.id; })[0];
       return '<button class="hero' + (x.id === me.hero ? ' on' : '') + (taken ? ' taken' : '') + '" data-a="hero" data-v="' + x.id + '"' + (taken ? ' disabled' : '') + '>' + (taken ? '<span class="tk">' + esc(taken.name) + '</span>' : '') + F.heroArt(x.id) + '<b>' + esc(x.name) + '</b><small>' + esc(x.cls) + '</small><div class="st"><span>ATTACK</span>' + F.stars(x.attack) + '<span>HEALTH</span>' + F.stars(x.health) + '<span>GOLD</span>' + F.stars(x.gold) + '</div></button>';
     }).join('') + '</div><div class="abil"><b>' + esc(mine.name.toUpperCase()) + ' · ' + esc(mine.ability.toUpperCase()) + '</b><p>' + esc(mine.about) + ' <em>' + esc(mine.tagline) + '</em></p></div></div>';
-    h += '<div class="card panel" data-key="who"><h3><span>THE PARTY</span><small>' + S.players.length + ' of ' + S.maxPlayers + '</small></h3><div class="plist">' + S.players.map(function (p) { return '<span class="' + (p.on ? '' : 'off') + '">' + med(p.id) + esc(p.name) + (p.bot ? '<span class="tag">BOT</span>' : '') + '</span>'; }).join('') + '</div>' +
-      '<p class="note">The road: ' + S.settings.worlds.map(function (id) { var w = W.worldById(id); return w.emoji + ' ' + w.name; }).join(' → ') + (S.settings.final ? ' → 👑 The Quizmaster' : '') + '. ' + S.settings.fights + ' fights per world, then its boss. Settings are on the TV.</p></div>';
-    if (me.isCaptain) h += '<button class="btn accent" data-a="start" style="width:100%;font-size:18px;padding:18px;letter-spacing:.14em"' + (S.players.length < S.minPlayers ? ' disabled' : '') + '>' + (S.players.length < S.minPlayers ? 'Waiting for ' + S.minPlayers + ' heroes' : 'Begin the adventure') + '</button>';
-    else h += '<p class="note" style="text-align:center">' + esc(pname(S.captain)) + ' (or the TV) starts the run.</p>';
-    h += '<p class="note" style="text-align:center;margin-top:14px"><button class="chip" data-a="leave">Leave</button></p>';
+    h += '<div class="card panel" data-key="who"><h3><span>THE PARTY</span><small>' + S.players.length + ' of ' + S.maxPlayers + '</small></h3><div class="plist">' + S.players.map(function (p) { return '<span class="' + (p.on ? '' : 'off') + '">' + med(p.id) + esc(p.name) + (p.bot ? '<span class="tag">BOT</span>' : '') + (p.id === S.captain ? '<span class="tag cap">CAPTAIN</span>' : '') + '</span>'; }).join('') + '</div>' + (me.isCaptain ? '' : '<p class="note">' + esc(pname(S.captain)) + ' (or the TV) starts the run.</p>') + '</div>';
+    h += tilesHtml();
+    h += '<div class="card panel" data-key="share"><h3><span>BRING A FRIEND</span></h3><div class="share"><img src="/qr.svg?u=' + encodeURIComponent(joinUrl()) + '" alt="QR code to join"><div><div class="code">' + esc(S.code) + '</div><p>Scan this, or go to ' + esc(location.host) + ' and type the code.</p><button class="btn sm" data-a="share">Share the link</button></div></div></div>';
     F.morph($('#lobby .wrap'), h);
+  }
+
+  function startBtn() {
+    var short = S.players.length < S.minPlayers;
+    return '<button class="btn accent" data-key="startBtn" data-a="start" style="width:100%;font-size:18px;padding:18px;letter-spacing:.14em;margin-bottom:12px"' + (short ? ' disabled' : '') + '>' + (short ? 'Waiting for ' + S.minPlayers + ' heroes' : 'Begin the adventure') + '</button>';
+  }
+  function joinUrl() { return location.origin + '/?code=' + S.code; }
+
+  /* ---- tonight's run: tiles that open a sheet each (the captain's phone sets it, or the TV) ---- */
+  var STRENGTH = { casual: 'Casual', normal: 'Normal', legendary: 'Legendary' }, LEVELS = ['Rookie', 'Easy', 'Normal', 'Hard', 'Expert'], setWrap = null, setKind = '';
+  function packsText() { var on = S.settings.packs, all = H.PACKS; return on.length === all.length ? 'All of them' : on.length > 3 ? on.length + ' of ' + all.length + ' packs' : all.filter(function (p) { return on.indexOf(p.id) >= 0; }).map(function (p) { return p.name; }).join(', '); }
+  function tilesHtml() {
+    var st = S.settings, bots = S.players.filter(function (p) { return p.bot; }).length;
+    var road = st.worlds.map(function (id) { var w = W.worldById(id); return w.emoji + ' ' + w.name; }).concat(st.final ? ['👑 The Quizmaster'] : []).join(' → ');
+    function tile(k, label, val, wide) { return (me.isCaptain ? '<button data-a="set" data-v="' + k + '"' : '<div') + ' class="tile' + (wide ? ' w' : '') + '" data-key="tl' + k + '"><small>' + label + '</small><b>' + esc(val) + '</b>' + (me.isCaptain ? '</button>' : '</div>'); }
+    return '<div class="card panel" data-key="tiles"><h3><span>TONIGHT’S RUN</span>' + (me.isCaptain ? '<small>Tap to change</small>' : '') + '</h3><div class="tiles">' + tile('road', 'THE ROAD', road, true) + tile('fights', 'FIGHTS PER WORLD', st.fights + ' and a boss') + tile('strength', 'MONSTERS', STRENGTH[st.strength]) + tile('qSecs', 'ANSWER CLOCK', st.qSecs + ' seconds') + tile('bots', 'BOTS', bots || 'None') + tile('packs', 'QUESTION PACKS', packsText(), true) + '</div></div>';
+  }
+  function setTo(k, v) { var o = {}; o[k] = v; H_('settings', { settings: o }); }
+  function openSet(k) {
+    var st = S.settings;
+    if (k === 'fights') return P.choose('Fights per world', S.fightChoices.map(function (v) { return { v: v, label: v + ' fights and a boss' }; }), st.fights, function (v) { setTo(k, v); });
+    if (k === 'strength') return P.choose('Monster strength', S.strengthChoices.map(function (v) { return { v: v, label: STRENGTH[v] }; }), st.strength, function (v) { setTo(k, v); });
+    if (k === 'qSecs') return P.choose('Answer clock', S.qsecsChoices.map(function (v) { return { v: v, label: v + ' seconds' }; }), st.qSecs, function (v) { setTo(k, v); }, 'Riddles and lists get longer on their own.');
+    setKind = k;
+    setWrap = P.sheet('', { road: 'The road', packs: 'Question packs', bots: 'Bots' }[k]);
+    setWrap.addEventListener('click', setClick);
+    setWrap.addEventListener('change', function (e) { var i = e.target.closest('[data-lv]'); if (i) H_('botLevel', { id: i.getAttribute('data-lv'), level: Number(i.value) }); });
+    paintSet();
+  }
+  function paintSet() {
+    if (!setWrap || !setWrap.isConnected) { setWrap = null; return; }
+    if (!me.isCaptain) { P.close(setWrap); setWrap = null; return; }
+    var st = S.settings, h = '';
+    if (setKind === 'road') {
+      h = '<p>Tap a world to add it to the end of the road. The same world can be walked twice.</p><div class="pt-sec">' + st.worlds.map(function (id, i) { var w = W.worldById(id); return '<div class="pt-row line" data-key="r' + i + id + '"><div class="pt-name">' + (i + 1) + '. ' + esc(w.emoji + ' ' + w.name) + '</div><button type="button" class="pt-b sm" data-s="drop" data-v="' + i + '"' + (st.worlds.length < 2 ? ' disabled' : '') + '>Remove</button></div>'; }).join('') + '</div>' +
+        '<div class="pt-lab">Add a world</div><div class="pt-grid">' + S.worlds.map(function (w) { return '<button type="button" class="pt-b sm" data-s="add" data-v="' + w.id + '"' + (st.worlds.length >= 6 ? ' disabled' : '') + '>' + esc(w.emoji + ' ' + w.name) + '</button>'; }).join('') + '</div><button type="button" class="pt-b' + (st.final ? ' on' : '') + '" data-s="final" style="margin-top:14px">👑 Final boss: ' + (st.final ? 'on' : 'off') + '</button>';
+    } else if (setKind === 'packs') {
+      h = '<p>Questions come from every pack that’s ringed.</p><div class="pt-stack">' + H.PACKS.map(function (p) { return '<button type="button" class="pt-b' + (st.packs.indexOf(p.id) >= 0 ? ' on' : '') + '" data-key="k' + p.id + '" data-s="pack" data-v="' + p.id + '">' + esc(p.name) + (p.adult ? ' · 18+' : '') + '</button>'; }).join('') + '</div>';
+    } else {
+      h = '<p>Bots fill out a small party. The slider is how often they know the answer.</p>' + S.players.filter(function (p) { return p.bot; }).map(function (p) { var v = p.level || 3; return '<div class="sbot" data-key="b' + p.id + '"><b>' + esc(p.name) + '<small>' + LEVELS[v - 1] + '</small></b><input type="range" min="1" max="5" step="1" value="' + v + '" data-lv="' + p.id + '" aria-label="How good ' + esc(p.name) + ' is"><button type="button" class="pt-b sm" data-s="unbot" data-v="' + p.id + '">Remove</button></div>'; }).join('') +
+        '<button type="button" class="pt-b hi" data-s="bot" style="margin-top:14px"' + (S.players.length >= S.maxPlayers ? ' disabled' : '') + '>Add a bot</button>';
+    }
+    F.morph(setWrap.querySelector('.pt-body'), h);
+  }
+  function setClick(e) {
+    var b = e.target.closest('[data-s]'); if (!b || b.disabled) return;
+    var a = b.getAttribute('data-s'), v = b.getAttribute('data-v'), st = S.settings;
+    sfx.tap();
+    if (a === 'add') setTo('worlds', st.worlds.concat(v));
+    if (a === 'drop') setTo('worlds', st.worlds.filter(function (_, i) { return i !== Number(v); }));
+    if (a === 'final') setTo('final', !st.final);
+    if (a === 'pack') { var on = st.packs.indexOf(v) >= 0; if (on && st.packs.length === 1) return toast('Keep at least one pack.'); setTo('packs', on ? st.packs.filter(function (x) { return x !== v; }) : st.packs.concat(v)); }
+    if (a === 'bot') H_('addBot');
+    if (a === 'unbot') H_('removeBot', { id: v });
   }
 
   /* ------------------------------------------------------------ play */
   function renderPlay() {
     var g = G(), h = '';
+    h += bar(1);
     h += statusHtml();
     h += tabsHtml();
     if (ui.tab === 'bag') h += bagHtml();
@@ -502,7 +647,7 @@ body::before { content: ''; position: fixed; inset: 0; background: radial-gradie
   }
   setInterval(function () {
     var g = S && S.game, c = g && g.clock, el = $('#clockbar');
-    if (!el || !c) return;
+    if (!el || !c || S.paused) return;
     var left = Math.max(0, c.left - (Date.now() - clockAt)), pct = c.len ? 100 * left / c.len : 0;
     el.firstElementChild.style.width = pct.toFixed(1) + '%';
     el.classList.toggle('hot', left < 5200);
@@ -672,6 +817,7 @@ body::before { content: ''; position: fixed; inset: 0; background: radial-gradie
     var h = '<div class="kick">' + (g.legend ? 'THE RUN IS COMPLETE' : 'THE RUN ENDS') + '</div><div class="big" style="color:var(--gold)">' + (g.legend ? 'LEGENDS' : 'NOT TODAY') + '</div><p class="story">' + esc((g.log.slice(-1)[0] || {}).text || '') + '</p>';
     if (mineAw.length) h += '<div class="awards">' + mineAw.map(function (a) { return '<span class="award">' + esc(a.title) + '</span>'; }).join('') + '</div>';
     h += '<div class="ranks">' + g.order.filter(function (id) { return g.players[id] && !g.players[id].left; }).sort(function (a, b) { return g.players[b].stats.damage - g.players[a].stats.damage; }).map(function (id, k) { var st = g.players[id].stats, acc = st.right + st.wrong ? Math.round(100 * st.right / (st.right + st.wrong)) : 0; return '<div><span class="num">' + ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'][k] + '</span>' + med(id) + '<span>' + esc(pname(id)) + '</span><small>' + F.num(st.damage) + ' dmg · ' + acc + '%</small></div>'; }).join('') + '</div>';
+    if (g.trail.length) h += '<button class="btn ghost" data-a="trail" style="width:100%;margin-top:14px">Fight by fight</button>';
     if (me.isCaptain) h += '<button class="btn accent" data-a="h" data-v="lobby" style="width:100%;margin-top:14px">Play again</button>';
     return card('end', h);
   }
@@ -695,7 +841,7 @@ body::before { content: ''; position: fixed; inset: 0; background: radial-gradie
     if (buffs.length) h += '<p class="note">Armed: ' + buffs.map(function (b) { return H.item(b) ? H.item(b).emoji + ' ' + H.item(b).name : b; }).join(', ') + '.</p>';
     h += '</div>';
     h += '<div class="card panel" data-key="me"><h3><span>' + esc(hero.name.toUpperCase()) + '</span><small>' + esc(hero.cls) + '</small></h3><div class="hero on" style="width:100%;box-sizing:border-box;pointer-events:none">' + F.heroArt(me.hero) + '<div class="st"><span>ATTACK ' + H.ATTACK[hero.attack] + '</span>' + F.stars(hero.attack) + '<span>HEALTH ' + H.HEALTH[hero.health] + '</span>' + F.stars(hero.health) + '<span>GOLD ' + H.GOLD[hero.gold] + ' A HIT</span>' + F.stars(hero.gold) + '</div></div><div class="abil"><b>' + esc(hero.ability.toUpperCase()) + '</b><p>' + esc(hero.about) + '</p></div>' +
-      '<p class="note">Revive roll costs ' + g.reviveCost + ' gold right now. ' + (me.oxygen ? 'Oxygen Reserve used.' : '') + '</p><p class="note" style="text-align:center;margin-top:14px"><button class="chip" data-a="leave">Leave the game</button></p></div>';
+      '<p class="note">Revive roll costs ' + g.reviveCost + ' gold right now. ' + (me.oxygen ? 'Oxygen Reserve used.' : '') + '</p></div>';
     return h;
   }
   function giveWho(item) {
@@ -775,6 +921,9 @@ body::before { content: ''; position: fixed; inset: 0; background: radial-gradie
     sfx.unlock();
     switch (a) {
       case 'hero': F.store.set('lf.hero', v); send({ t: 'hero', h: v }); sfx.tap(); break;
+      case 'set': openSet(v); break;
+      case 'share': if (navigator.share) navigator.share({ title: 'Legendary Friends', url: joinUrl() }).catch(function () {}); else if (navigator.clipboard) navigator.clipboard.writeText(joinUrl()).then(function () { toast('Link copied.'); }, function () { toast(joinUrl()); }); else toast(joinUrl()); break;
+      case 'trail': P.sheet('<div class="trail">' + trailHtml() + '</div>', 'Fight by fight'); break;
       case 'start': send({ t: 'h', a: 'start' }); break;
       case 'leave': F.confirm('Leave the game?', S.game ? 'Your hero leaves the party. You can come back with the same name.' : 'You can join again any time.', 'Leave', true).then(function (ok) { if (ok) send({ t: 'leave' }); }); break;
       case 'tab': ui.tab = v; if (v !== 'chat') ui.chatWith = null; renderPlay(); break;
@@ -830,6 +979,6 @@ body::before { content: ''; position: fixed; inset: 0; background: radial-gradie
   });
 })();
 </script>
-<script>GNPhones({ key: 'lf', dock: '#status .in', dockEnd: '#lobby.on .bar2' });</script>
+<script>GNPhones({ key: 'lf', dock: '.view.on .bar-l' });</script>
 </body>
 </html>

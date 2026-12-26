@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.12 — December 26, 2026
+
+The same tools the newer games have, in Legendary Friends' own stone and gold.
+
+- **A top bar on every phone**: the logo, the room code, **?** for How to play, and **≡** for the menu.
+- **Admin controls.** Menu, then Admin controls, then the PIN (`ADMIN_PIN` on the server). Pause, skip ahead, heal everyone, win the fight, call the run, fix anyone's gold or health, make someone else captain, rename, kick, and block a name from coming back.
+- **Pause.** The captain, an admin or the TV can stop the clock. Everything picks up where it was, even after a server restart.
+- **The captain's phone sets up the run**: the road, fights, monster strength, answer clock, question packs and bots. The TV still can too. Everyone else sees what's coming.
+- **Fight by fight**, a recap of every monster: how many questions it took and who did the damage. It's in the menu during the run, and on the last screen.
+- The phone lobby has a QR code and a share button. The TV lobby shows the game in four steps.
+- Fixed: the True and False buttons fill the row, and the heroes on the final ranking are no longer squashed.
+- A kicked phone can no longer slip back in on its old key.
+
 ## 1.11 — December 23, 2026
 
 - **Black Pack** (new pack, 57 questions, every question type). Food, family, church, hair, music, TV and sayings, with just a little history. It is written to be funny and playable for the whole table, whoever is sitting at it.

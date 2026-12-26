@@ -24,6 +24,14 @@ On Render: a free Node web service from this repo, build `npm install`, start `n
 - **Shop**: Healing Potion, Hint Potion, Auto-Revive, Shield, Scarecrow Decoy, Double-Damage Scroll, Lucky Dice, Second Chance, Time Warp, Mystery Potion. Bags hold six. Items can be given to teammates any time.
 - **Also**: bots the TV can add, private chat, jump in mid-run with a new name, leave and come back with the same name, save & resume across nights, restart survival, awards at the end.
 
+## Admin controls
+
+Any phone can open **≡**, then **Admin controls**, and unlock them with a PIN: pause, skip ahead,
+heal the party, win a fight, fix gold or health, rename or kick a player, make someone else captain,
+or end the game. Set the PIN as `ADMIN_PIN` on the server (on Render: Environment). It is never in
+the code, and with none set the panel stays locked. `admin.js` is the server half, `party.js` the
+phone half (menu, sheets, pause screen); both are the same file in every earlier game.
+
 ## Files
 
 - `server.js` — the whole game: rooms, the road, fights, every question type, items, bots, save/restore.
