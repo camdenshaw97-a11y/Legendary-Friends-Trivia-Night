@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.12 — December 26, 2026
+## 1.13 — December 26, 2026
 
 The same tools the newer games have, in Legendary Friends' own stone and gold.
 
@@ -12,6 +12,16 @@ The same tools the newer games have, in Legendary Friends' own stone and gold.
 - The phone lobby has a QR code and a share button. The TV lobby shows the game in four steps.
 - Fixed: the True and False buttons fill the row, and the heroes on the final ranking are no longer squashed.
 - A kicked phone can no longer slip back in on its old key.
+
+## 1.12 — December 26, 2026
+
+**A walkthrough for first-time hosts**
+- The TV now walks people through the start, one step at a time: whoever is in charge scans in first, then everyone else joins,
+  and it says who has to tap start. It leaves by itself when the game starts.
+- On the phone in charge, a card says what to do next, with a start button when the game is ready.
+- "Skip the walkthrough" (TV) and "Hide" (phone) are remembered. A small button brings it back.
+- Opening the TV page on a phone now offers to set that phone up as the TV, full screen, from Game Night.
+- It is the same file, guide.js, in every game. It only reads the lobby and presses its buttons.
 
 ## 1.11 — December 23, 2026
 
