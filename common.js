@@ -8,7 +8,7 @@
   F.TITLE = 'LEGENDARY FRIENDS';
   F.SUB = 'QUEST FOR TRIVIA';
   // Shown small on the start screens. Goes up with every change; CHANGELOG.md says what each one was.
-  F.VERSION = '1.11';
+  F.VERSION = '1.12';
 
   F.$ = function (sel, root) { return (root || document).querySelector(sel); };
   F.esc = function (s) {
@@ -311,7 +311,7 @@
 (function () {
   'use strict';
   var HUB = 'https://friendgamenight.onrender.com/';
-  var GN = { phone: 'top-left', tv: 'top-center', dock: '#status .in', before: '', cls: '' };
+  var GN = { phone: 'top-left', tv: 'top-center', dock: '.view.on .bar-l', before: '', cls: '' };
   // phone/tv: top-left, top-center, top-right, bottom-left… for the loose button.
   // dock: selectors (comma = try in order) for a bar on the phone page to sit in; before: put it
   // in front of this child (else first); cls: the game's own small round button class.

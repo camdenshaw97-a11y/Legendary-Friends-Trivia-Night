@@ -1,12 +1,12 @@
 {
   "name": "legendary-friends",
-  "version": "1.11.0",
+  "version": "1.12.0",
   "description": "Legendary Friends: Quest for Trivia — a co-op trivia RPG for a TV and your phones. Pick a hero, pick a path, and answer trivia together to take down the monsters of four worlds.",
   "main": "server.js",
   "private": true,
   "scripts": {
     "start": "node server.js",
-    "test": "node test/play.js"
+    "test": "node test/play.js && node test/admin.js"
   },
   "engines": {
     "node": ">=18"

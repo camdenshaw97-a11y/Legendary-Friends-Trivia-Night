@@ -21,10 +21,11 @@ const Heroes = require('./heroes');
 const Worlds = require('./worlds');
 const Q = require('./questions');
 const Profiles = require('./profiles');
+const adminControls = require('./admin');
 
 const PORT = process.env.PORT || 3000;
 const PUB = __dirname;
-const PAGE_FILES = new Set(['index.html', 'tv.html', 'common.js', 'phones.js', 'heroes.js', 'worlds.js', 'style.css', 'cinzel-600.woff2', 'cinzel-800.woff2', 'crimson-400.woff2', 'crimson-600.woff2', 'crimson-400i.woff2']);
+const PAGE_FILES = new Set(['index.html', 'tv.html', 'common.js', 'phones.js', 'party.js', 'heroes.js', 'worlds.js', 'style.css', 'cinzel-600.woff2', 'cinzel-800.woff2', 'crimson-400.woff2', 'crimson-600.woff2', 'crimson-400i.woff2']);
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png',
@@ -34,7 +35,7 @@ const MIME = {
 // A fingerprint of the pages as they are right now, so a screen left open across an update reloads itself.
 const BUILD = (() => {
   const h = crypto.createHash('sha1');
-  for (const f of ['index.html', 'tv.html', 'common.js', 'phones.js', 'heroes.js', 'worlds.js', 'style.css']) {
+  for (const f of ['index.html', 'tv.html', 'common.js', 'phones.js', 'party.js', 'heroes.js', 'worlds.js', 'style.css']) {
     try { h.update(fs.readFileSync(path.join(PUB, f))); } catch (e) { /* missing file: nothing to add */ }
   }
   return h.digest('hex').slice(0, 12);
@@ -205,7 +206,10 @@ function cleanSettings(s) {
 function newRoom() {
   const room = {
     code: makeCode(), adminToken: rid(), touched: Date.now(), displays: new Set(), players: new Map(),
-    order: [], settings: Object.assign({}, DEFAULT_SETTINGS), chats: {}, game: null, fx: [], fxSeq: 0, timer: null, botTimer: null
+    order: [], settings: Object.assign({}, DEFAULT_SETTINGS), chats: {}, game: null, fx: [], fxSeq: 0, timer: null, botTimer: null,
+    paused: null,             // { at } while the game is paused: every clock is read as if it were still that moment
+    leader: null,             // the captain an admin picked, if any
+    blocked: []               // names an admin kicked for good
   };
   rooms.set(room.code, room);
   return room;
@@ -218,6 +222,7 @@ const pname = (room, id) => { const p = room.players.get(id); return p ? p.name 
 const seats = room => room.order.filter(id => room.players.has(id));
 const captainId = room => {
   const ids = seats(room).filter(id => !room.players.get(id).bot && !(room.game && room.game.players[id] && room.game.players[id].left));
+  if (ids.includes(room.leader) && room.players.get(room.leader).connected) return room.leader;
   return ids.find(id => room.players.get(id).connected) || ids[0] || null;
 };
 const heroTaken = (room, h, except) => [...room.players.values()].some(x => x !== except && room.order.includes(x.id) && x.hero === h);
@@ -228,7 +233,8 @@ function freeHero(room) { return (Heroes.HEROES.find(h => !heroTaken(room, h.id,
 function packRoom(room, lean, kind) {
   const data = {
     v: BACKUP_V, at: Date.now(), kind: kind || 'backup', code: room.code, adminToken: room.adminToken, phones: !!room.phones,
-    players: [...room.players.values()].map(p => ({ id: p.id, token: p.token, name: p.name, hero: p.hero, bot: !!p.bot, level: p.bot ? botLevel(p.level) : undefined, gnp: p.gnp || '' })),
+    players: [...room.players.values()].map(p => ({ id: p.id, token: p.token, name: p.name, hero: p.hero, bot: !!p.bot, level: p.bot ? botLevel(p.level) : undefined, admin: !!p.admin, gnp: p.gnp || '' })),
+    paused: room.paused, leader: room.leader, blocked: room.blocked,
     order: room.order, settings: room.settings, chats: lean ? {} : room.chats, game: room.game, fxSeq: room.fxSeq
   };
   const iv = crypto.randomBytes(12);
@@ -268,16 +274,17 @@ function saveInfo(room) {
 function hydrateRoom(d, code, opts) {
   const room = {
     code, adminToken: opts.adminToken, touched: Date.now(), displays: new Set(), players: new Map(), order: d.order || [],
-    settings: cleanSettings(d.settings), chats: d.chats && typeof d.chats === 'object' ? d.chats : {}, game: d.game, fx: [], fxSeq: (d.fxSeq || 0) + 50, timer: null, botTimer: null
+    settings: cleanSettings(d.settings), chats: d.chats && typeof d.chats === 'object' ? d.chats : {}, game: d.game, fx: [], fxSeq: (d.fxSeq || 0) + 50, timer: null, botTimer: null,
+    paused: d.game && !opts.freshTokens ? d.paused || null : null, leader: d.leader || null, blocked: d.blocked || []
   };
   room.phones = !!d.phones;
   const hold = Date.now() + SEAT_HOLD_MS;
   for (const p of d.players) {
     if (p.bot) room.players.set(p.id, { id: p.id, token: p.token, name: p.name, hero: p.hero, bot: true, level: botLevel(p.level), connected: true, ws: null, hold: 0, goneAt: 0 });
-    else room.players.set(p.id, { id: p.id, token: opts.freshTokens ? rid() : p.token, name: p.name, hero: p.hero, gnp: p.gnp || '', connected: false, ws: null, hold: opts.freshTokens ? 0 : hold, goneAt: Date.now(), waitingFor: true });
+    else room.players.set(p.id, { id: p.id, token: opts.freshTokens ? rid() : p.token, name: p.name, hero: p.hero, admin: !!p.admin && !opts.freshTokens, gnp: p.gnp || '', connected: false, ws: null, hold: opts.freshTokens ? 0 : hold, goneAt: Date.now(), waitingFor: true });
   }
   const g = room.game;
-  if (g && g.clock) {
+  if (g && g.clock && !room.paused) {        // a paused game's clock is already standing still
     const used = Math.max(0, Math.min(Number(opts.idle) || 0, 10 * 60 * 1000));
     g.clock.at = Date.now() + Math.max(0, g.clock.at - d.at - used) + RESTORE_GRACE_MS;
     if (opts.freshTokens) freshClock(room);
@@ -322,16 +329,18 @@ function loadRoom(blob) {
 /* ------------------------------------------------------------ the clock */
 
 function clearTimer(room) { if (room.timer) { clearTimeout(room.timer); room.timer = null; } }
+// The time as this room sees it: a paused game stays at the moment it was paused.
+const clockNow = room => (room.paused ? room.paused.at : Date.now());
 function setClock(room, what, ms, show) {
   ms = Math.round(ms / SPEED);
-  room.game.clock = { what, at: Date.now() + ms, len: ms, show: !!show };
+  room.game.clock = { what, at: clockNow(room) + ms, len: ms, show: !!show };
   armTimer(room);
 }
 function stopClock(room) { if (room.game) room.game.clock = null; clearTimer(room); }
 function armTimer(room) {
   clearTimer(room);
   const g = room.game;
-  if (!g || !g.clock) return;
+  if (!g || !g.clock || room.paused) return;
   const c = g.clock;
   room.timer = setTimeout(() => {
     room.timer = null;
@@ -411,6 +420,7 @@ function newHero(room, id) {
 function startGame(room) {
   const ids = seats(room);
   if (ids.length < MIN_PLAYERS || ids.length > MAX_PLAYERS) return;
+  room.paused = null;
   const s = room.settings;
   const run = s.worlds.slice();
   const players = {};
@@ -420,6 +430,7 @@ function startGame(room) {
     run, fights: s.fights, final: s.final, strength: s.strength, qSecs: s.qSecs, packs: s.packs.slice(),
     wi: 0, world: run[0], level: 0, fork: null, node: null, fight: null, q: null, result: null, strike: null, shop: null,
     order: ids.slice(), players, used: [], usedMonsters: [], readerIdx: 0, fightsWon: 0, bossesWon: 0, questions: 0,
+    trail: [],                       // one entry per fight finished, for the recap
     log: [], logSeq: 0, clock: null, awards: null, why: null
   };
   const g = room.game;
@@ -667,7 +678,8 @@ function askQuestion(room) {
   const src = pickQuestion(room, want.t);
   if (!src) { endGame(room, 'noquestions'); return; }
   const text = Worlds.voiced(f.voice, src.q);
-  const q = { id: src.id, t: src.t, text, pack: src.pack, hint: src.h || null, finisher: !!want.finisher, asked: Date.now(), hints: {}, struck: [], timeUsed: false, done: false };
+  const q = { id: src.id, t: src.t, text, pack: src.pack, hint: src.h || null, finisher: !!want.finisher, asked: clockNow(room), hints: {}, struck: [], timeUsed: false, done: false };
+  f.asked = (f.asked || 0) + 1;
   const up = standing(g);
   switch (src.t) {
     case 'mc': {
@@ -707,7 +719,7 @@ function askQuestion(room) {
       break;
     }
     case 'tot': {
-      q.o = src.o.slice(); q.words = shuffle(src.w.slice()).slice(0, 8); q.wi = 0; q.answers = {}; q.wordAt = Date.now(); q.gap = false;
+      q.o = src.o.slice(); q.words = shuffle(src.w.slice()).slice(0, 8); q.wi = 0; q.answers = {}; q.wordAt = clockNow(room); q.gap = false;
       break;
     }
     case 'riddle': {
@@ -865,7 +877,7 @@ function nextWord(room) {
   }
   q.gap = false; q.wi++;
   if (q.wi >= q.words.length) { resolveQuestion(room); return; }
-  q.wordAt = Date.now();
+  q.wordAt = clockNow(room);
   setClock(room, 'word', WORD_MS, true);
 }
 
@@ -1134,9 +1146,15 @@ function afterStrike(room) {
   nextQuestion(room);
 }
 
+// The recap's line for the fight that just ended: who did what to it.
+function trail(room, won) {
+  const g = room.game, f = g.fight;
+  (g.trail || (g.trail = [])).push({ name: f.name, emoji: f.emoji, world: worldOf(g).name, boss: f.boss, won, asked: f.asked || 0, falls: f.retry + (won ? 0 : 1), by: Object.assign({}, f.damageBy) });
+}
 function victory(room) {
   const g = room.game, f = g.fight, w = worldOf(g);
   g.fightsWon++;
+  trail(room, true);
   if (f.boss) g.bossesWon++;
   const loot = { coins: f.boss ? (f.final ? 300 : 150) : 50, items: {} };
   for (const id of inParty(g)) {
@@ -1341,13 +1359,14 @@ function shopDone(room, p) {
 function endGame(room, why) {
   const g = room.game;
   stopClock(room);
+  if (g.fight && g.fight.hp > 0) trail(room, false);     // the one that got away
   g.phase = 'gameOver'; g.why = why;
-  g.played = Date.now() - g.started;
+  g.played = clockNow(room) - g.started;
   g.legend = why === 'legend';
   g.awards = awards(room);
   if (why === 'legend') log(room, (g.final && isFinal(g) ? Worlds.FINAL.done : 'The run is complete. You are legends.'), 'win');
   else if (why === 'fell') log(room, 'The party falls. Their legend ends here… for tonight.', 'wipe');
-  else if (why === 'early') log(room, 'The TV ends the run.', 'wipe');
+  else if (why === 'early') log(room, 'The run ends early.', 'wipe');
   fx(room, 'gameOver', { why });
   reportProfiles(room);
 }
@@ -1434,7 +1453,7 @@ const nerve = (id, salt) => (crypto.createHash('sha1').update(id + '|' + (salt |
 
 function botHasWork(room) {
   const g = room.game;
-  if (!g || ['gameOver', 'wipe', 'intro', 'walk', 'enter', 'between', 'result', 'strike', 'victory', 'camp', 'treasure', 'worldDone'].includes(g.phase)) return false;
+  if (!g || room.paused || ['gameOver', 'wipe', 'intro', 'walk', 'enter', 'between', 'result', 'strike', 'victory', 'camp', 'treasure', 'worldDone'].includes(g.phase)) return false;
   return inParty(g).some(id => isBot(room, id));
 }
 function scheduleBots(room) {
@@ -1450,6 +1469,7 @@ function scheduleBots(room) {
 function botTick(room) {
   const g = room.game;
   let changed = false;
+  if (!g || room.paused) return false;
   for (const id of inParty(g)) {
     if (!isBot(room, id)) continue;
     const p = room.players.get(id), me = P(g, id);
@@ -1504,10 +1524,34 @@ function botTick(room) {
   return changed;
 }
 
+/* ----------------------------------------------------------------- pause */
+
+// Stops the clock where it is. On resume, everything timed moves along by however long the break was.
+function setPaused(room, on) {
+  const g = room.game;
+  if (!g || !!room.paused === on || (on && g.phase === 'gameOver')) return;
+  if (on) {
+    room.paused = { at: Date.now() };
+    clearTimer(room);
+  } else {
+    const gap = Date.now() - room.paused.at;
+    if (g.clock) g.clock.at += gap;
+    g.started += gap;
+    if (g.q) { if (g.q.asked) g.q.asked += gap; if (g.q.wordAt) g.q.wordAt += gap; }
+    room.paused = null;
+    armTimer(room);
+  }
+  fx(room, on ? 'pause' : 'resume');
+}
+
 /* ----------------------------------------------------- lobby and TV actions */
+
+// What still works while the game is paused.
+const WHILE_PAUSED = new Set(['pause', 'kick', 'addBot', 'botLevel', 'lobby', 'endGame']);
 
 function adminAction(room, m) {
   const g = room.game;
+  if (room.paused && !WHILE_PAUSED.has(m.a)) return;
   switch (m.a) {
     case 'start': if (!g) startGame(room); return;
     case 'settings': if (!g) room.settings = cleanSettings(Object.assign({}, room.settings, m.settings || {})); return;
@@ -1521,8 +1565,9 @@ function adminAction(room, m) {
       if (x && x.bot) dropPlayer(room, x, true);
       return;
     }
-    case 'lobby': if (g) { stopClock(room); room.game = null; fx(room, 'lobby'); } return;
-    case 'endGame': if (g && g.phase !== 'gameOver') endGame(room, 'early'); return;
+    case 'pause': setPaused(room, m.on !== false); return;
+    case 'lobby': if (g) { stopClock(room); room.game = null; room.paused = null; fx(room, 'lobby'); } return;
+    case 'endGame': if (g && g.phase !== 'gameOver') { setPaused(room, false); endGame(room, 'early'); } return;
     case 'skipIntro': skipIntro(room); return;
     case 'lockPath': lockFork(room, Number(m.i)); return;
     case 'leaveShop': if (g && g.phase === 'shop') leaveNode(room); return;
@@ -1562,7 +1607,7 @@ function publicState(room) {
   const g = room.game;
   const pl = id => { const p = room.players.get(id); return p ? { id: p.id, name: p.name, on: p.connected, hero: p.hero, bot: !!p.bot, level: p.bot ? botLevel(p.level) : undefined } : null; };
   const s = {
-    code: room.code, phones: !!room.phones, phase: g ? g.phase : 'lobby',
+    code: room.code, phones: !!room.phones, phase: g ? g.phase : 'lobby', paused: !!(g && room.paused),
     players: (g ? g.order.filter(id => room.players.has(id)) : seats(room)).map(pl).filter(Boolean),
     captain: captainId(room), settings: room.settings,
     worlds: Worlds.WORLDS.map(w => ({ id: w.id, name: w.name, kicker: w.kicker, emoji: w.emoji, blurb: w.blurb })),
@@ -1587,9 +1632,9 @@ function publicState(room) {
       q: publicQ(g), result: g.result, strike: g.strike, shop: g.shop ? { items: g.shop.items, done: g.shop.done, line: g.shop.line, bought: g.shop.bought.slice(-12) } : null,
       treasure: g.treasure || null, loot: g.phase === 'victory' ? g.loot : null,
       reviveCost: reviveCost(g),
-      clock: g.clock && g.clock.show ? { what: g.clock.what, left: Math.max(0, g.clock.at - Date.now()), len: g.clock.len } : null,
-      elapsed: g.phase === 'gameOver' ? g.played : Date.now() - g.started,
-      log: g.log.slice(-30), why: g.why, legend: !!g.legend, awards: g.awards || null, fightsWon: g.fightsWon, bossesWon: g.bossesWon, questions: g.questions
+      clock: g.clock && g.clock.show ? { what: g.clock.what, left: Math.max(0, g.clock.at - clockNow(room)), len: g.clock.len } : null,
+      elapsed: g.phase === 'gameOver' ? g.played : clockNow(room) - g.started,
+      log: g.log.slice(-30), why: g.why, legend: !!g.legend, awards: g.awards || null, fightsWon: g.fightsWon, bossesWon: g.bossesWon, questions: g.questions, trail: g.trail || []
     };
   }
   return s;
@@ -1600,6 +1645,7 @@ function stateFor(room, pub, p) {
   const playing = g ? !!(g.players[p.id] && !g.players[p.id].left) : room.order.includes(p.id);
   s.me = { id: p.id, name: p.name, hero: p.hero, isCaptain: pub.captain === p.id, playing };
   s.me.chats = chatsFor(room, p.id);
+  s.adm = Admin.view(room, p);
   if (g && playing) {
     const me = g.players[p.id], q = g.q;
     s.me.hp = me.hp; s.me.maxHp = me.maxHp; s.me.coins = me.coins; s.me.down = me.down; s.me.items = me.items; s.me.buffs = me.buffs; s.me.used = me.used; s.me.oxygen = me.oxygen;
@@ -1652,6 +1698,7 @@ function pushAll(room) {
 function dropPlayer(room, p, kicked) {
   const g = room.game;
   const i = room.order.indexOf(p.id);
+  if (kicked) { p.token = rid(); p.admin = false; }        // the phone's old key no longer opens this door
   if (g && g.players[p.id] && !g.players[p.id].left && g.phase !== 'gameOver') {
     const me = g.players[p.id];
     me.left = true; me.down = true;
@@ -1661,14 +1708,14 @@ function dropPlayer(room, p, kicked) {
       if (g.q.t === 'hidden' && g.q.reader === p.id) { g.q.done = true; stopClock(room); nextQuestion(room); }
       else maybeLock(room);
     }
-    if (!inParty(g).length) { stopClock(room); room.game = null; fx(room, 'lobby'); }
+    if (!inParty(g).length) { stopClock(room); room.game = null; room.paused = null; fx(room, 'lobby'); }
     else if (allDown(g) && ['question', 'result', 'strike'].includes(g.phase)) { stopClock(room); if (g.q && !g.q.done) g.q.done = true; reviveWindow(room); }
   }
   if (!g && i >= 0) room.order.splice(i, 1);
   if (!g || !g.players[p.id]) room.players.delete(p.id);
   else if (!p.bot) p.connected = false;
   if (p.ws) { send(p.ws, { t: 'left', kicked: !!kicked }); p.ws.room = null; p.ws.pid = null; p.ws = null; }
-  if (g && room.game === g && !g.order.some(id => room.players.has(id) && !room.players.get(id).bot && !g.players[id].left)) { stopClock(room); room.game = null; fx(room, 'lobby'); }
+  if (g && room.game === g && !g.order.some(id => room.players.has(id) && !room.players.get(id).bot && !g.players[id].left)) { stopClock(room); room.game = null; room.paused = null; fx(room, 'lobby'); }
 }
 function attach(ws, room, p) {
   if (p.ws && p.ws !== ws) {
@@ -1720,6 +1767,7 @@ function onMessage(ws, m) {
     if (!room) return send(ws, { t: 'error', code: 'noroom', msg: "Can't find that room. Check the 4-letter code on the TV.", wait: justStarted() });
     const name = clean(m.name, 12).toUpperCase();
     if (!name) return send(ws, { t: 'error', msg: 'Enter your name.' });
+    if (Admin.blocks(room, name)) return send(ws, { t: 'error', msg: 'You can’t join this game.' });
     let p = [...room.players.values()].find(x => x.name === name);
     const g = room.game;
     if (p) {
@@ -1770,15 +1818,18 @@ function onMessage(ws, m) {
     if (m.t === 'h') { adminAction(room, m); return pushAll(room); }
     if (m.t === 'save') {
       if (!room.game) return;
-      try { room.game.played = Date.now() - room.game.started; send(ws, { t: 'saved', blob: packRoom(room, false, 'save'), info: saveInfo(room), label: clean(m.label, 30) }); } catch (e) { console.error('save error', e); }
+      try { room.game.played = clockNow(room) - room.game.started; send(ws, { t: 'saved', blob: packRoom(room, false, 'save'), info: saveInfo(room), label: clean(m.label, 30) }); } catch (e) { console.error('save error', e); }
       return;
     }
     return;
   }
   const p = room.players.get(ws.pid);
   if (!p) return;
+  if (Admin.handle(ws, room, p, m)) return;
   const g = room.game;
+  if (room.paused && !['pause', 'chat', 'leave', 'h'].includes(m.t)) return;
   switch (m.t) {
+    case 'pause': if (captainId(room) === p.id || p.admin) setPaused(room, m.on !== false); break;
     case 'hero': {
       const h = String(m.h || '');
       if (!Heroes.heroById(h)) break;
@@ -1794,7 +1845,7 @@ function onMessage(ws, m) {
     case 'chat': chat(room, p, m); break;
     case 'h':
       if (captainId(room) !== p.id) break;
-      if (['start', 'skipIntro', 'lockPath', 'leaveShop', 'retry', 'giveUp', 'skip'].includes(m.a) || (m.a === 'lobby' && g && g.phase === 'gameOver')) adminAction(room, m);
+      if (['settings', 'addBot', 'removeBot', 'botLevel', 'start', 'skipIntro', 'lockPath', 'leaveShop', 'retry', 'giveUp', 'skip'].includes(m.a) || (m.a === 'lobby' && g && g.phase === 'gameOver')) adminAction(room, m);
       break;
     case 'vote': if (g) vote(room, p, Number(m.i)); break;
     case 'answer': if (g) answer(room, p, m); break;
@@ -1821,6 +1872,70 @@ function onClose(ws) {
     else { const g = room.game; if (g.phase === 'question') maybeLock(room); if (g.phase === 'shop') shopDone(room, p); if (g.phase === 'fork') checkVotes(room); }
     pushAll(room);
   }
+}
+
+/* -------------------------------------------------------- admin controls */
+
+// The panel itself is in admin.js; this is what it can see and do in this game.
+const IN_FIGHT = ['enter', 'between', 'question', 'result', 'strike', 'revive', 'wipe'];
+const SKIPS = { intro: 'Skip the intro', fork: 'Count the votes now', walk: 'Skip ahead', enter: 'Skip ahead', question: 'Time’s up on this question', result: 'Skip ahead', strike: 'Skip ahead', victory: 'Skip ahead', shop: 'Close the shop', camp: 'Skip ahead', treasure: 'Skip ahead', worldDone: 'Skip ahead' };
+const Admin = adminControls({
+  send, push: pushAll, steps: [-100, -25, 25, 100], maxName: 12, upper: true, hostWord: 'captain',
+  find: (room, id) => room.players.get(id),
+  players(room) {
+    const g = room.game, cap = captainId(room);
+    return room.order.filter(id => room.players.has(id) && !(g && g.players[id] && g.players[id].left)).map(id => {
+      const p = room.players.get(id), me = g && g.players[id];
+      return { id, name: p.name, on: p.connected, host: id === cap, noHost: !!p.bot, tag: heroOf(p).name + (p.bot ? ' · bot' : '') + (me && me.down ? ' · down' : '') };
+    });
+  },
+  remove: (room, p) => dropPlayer(room, p, true),
+  rename: (room, p, name) => { p.name = name; },
+  makeHost(room, p) { if (p.bot || !p.connected) return false; room.leader = p.id; },
+  // Two lines each: what's in their purse, and their health.
+  scores(room) {
+    const g = room.game;
+    if (!g || g.phase === 'gameOver') return null;
+    return inParty(g).flatMap(id => [
+      { id: id + ':gold', name: pname(room, id) + ' · gold', value: P(g, id).coins, color: '#d4a84b' },
+      { id: id + ':hp', name: pname(room, id) + ' · health', value: P(g, id).hp, color: '#5fd47a' }]);
+  },
+  addScore(room, key, d) {
+    const g = room.game, [id, what] = key.split(':'), me = P(g, id);
+    if (what === 'gold') { me.coins = Math.max(0, me.coins + d); return; }
+    if (me.down && d < 0) return;
+    me.hp = Math.max(1, Math.min(me.maxHp, me.hp + d));      // only a monster can take the last of it
+    if (me.down) standUp(room, [id]);
+  },
+  controls(room) {
+    const g = room.game, on = !room.paused;
+    if (!g) return (seats(room).length >= MIN_PLAYERS ? [{ a: 'start', label: 'Begin the adventure' }] : []).concat(seats(room).length < MAX_PLAYERS ? [{ a: 'addBot', label: 'Add a bot' }] : []);
+    const out = [], mid = g.phase !== 'gameOver';
+    if (mid) out.push({ a: 'pause', label: on ? 'Pause' : 'Resume' });
+    if (on && g.clock && SKIPS[g.phase]) out.push({ a: 'skip', label: SKIPS[g.phase] });
+    if (on && g.phase === 'wipe') out.push({ a: 'retry', label: 'Rise again' });
+    if (mid) out.push({ a: 'heal', label: 'Heal everyone' });
+    if (on && g.fight && IN_FIGHT.includes(g.phase)) out.push({ a: 'win', label: 'Win this fight', ask: ['Win this fight?', g.fight.name + ' goes down and the party collects the loot.', 'Win it'] });
+    if (mid) out.push({ a: 'finish', label: 'Call it: show the scoreboard', ask: ['End the run here?', 'The adventure stops and everyone sees the scoreboard.', 'End the run'] });
+    out.push({ a: 'end', label: 'End the game for everyone', danger: true, ask: ['End this game?', 'Everyone goes back to the lobby and this run is gone.', 'End the game'] });
+    return out;
+  },
+  run(room, a) {
+    const g = room.game;
+    if (a === 'pause') setPaused(room, !room.paused);
+    else if (a === 'skip' && g.phase === 'question') resolveQuestion(room);
+    else if (a === 'skip') { const w = g.clock.what; stopClock(room); onClock(room, w); }
+    else if (a === 'heal') { for (const id of inParty(g)) P(g, id).hp = P(g, id).maxHp; standUp(room, inParty(g)); log(room, 'A warm light passes over the party. Everyone is back to full health.', 'revive'); }
+    else if (a === 'win') { stopClock(room); if (g.q) g.q.done = true; g.strike = null; g.fight.hp = 0; victory(room); }
+    else adminAction(room, { a: { finish: 'endGame', end: 'lobby' }[a] || a });
+  }
+});
+// Back on their feet. If the whole party was down, the fight carries on.
+function standUp(room, ids) {
+  const g = room.game;
+  for (const id of ids) P(g, id).down = false;
+  if (g.phase === 'revive') { stopClock(room); nextQuestion(room); }
+  else if (g.phase === 'wipe') { g.phase = 'enter'; setClock(room, 'enter', ENTER_MS); }
 }
 
 /* ------------------------------------------------------------- websocket */
@@ -1850,7 +1965,7 @@ setInterval(() => {
 }, 30000).unref();
 // The clock on the TV counts down on its own; a push every few seconds keeps every screen honest.
 setInterval(() => {
-  for (const room of rooms.values()) if (room.game && room.game.clock && room.game.clock.show && room.displays.size) {
+  for (const room of rooms.values()) if (room.game && room.game.clock && room.game.clock.show && !room.paused && room.displays.size) {
     const d = JSON.stringify({ t: 'tick', left: Math.max(0, room.game.clock.at - Date.now()) });
     for (const ws of room.displays) if (ws.readyState === 1) ws.send(d);
   }
