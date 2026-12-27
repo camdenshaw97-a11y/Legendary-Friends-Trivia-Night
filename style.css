@@ -52,6 +52,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   --diamond: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
   --trap: polygon(8px 0, calc(100% - 8px) 0, 100% 100%, 0 100%);
   --clockoct: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+  /* the shared menu, sheets and admin panel (party.js), cut from the same stone */
+  --pt-ink: #0d0b10; --pt-bg: #1f1b25; --pt-panel: #2e2836; --pt-edge: #4a4452; --pt-text: #f3eee3; --pt-muted: #b3aa9a;
+  --pt-hi: #d4a84b; --pt-hi-ink: #2a1800; --pt-bad: #b8231f; --pt-display: 'Cinzel', Georgia, serif; --pt-font: 'Crimson Pro', Georgia, serif; --pt-case: uppercase; --pt-r: 0px; --pt-br: 0px;
   --relief: 0 -1px 0 #fff3, 0 3px 0 #000;
   --relief-big: 0 -1px 0 #fff3, 0 5px 0 #000;
 }
