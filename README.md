@@ -44,3 +44,11 @@ phone half (menu, sheets, pause screen); both are the same file in every earlier
 ## Adding questions
 
 Each pack is a plain array in `questions/<pack>.js`. For a multiple-choice question the first answer is the right one (the game shuffles); for a double answer the first two are. Run `npm test` after editing: it fails loudly on a malformed entry.
+
+## Ending a game from the launcher
+
+The Game Night launcher has a "Manage running games" panel. With the admin PIN (the same `ADMIN_PIN`
+environment variable) it lists the rooms open on this server and can end them. `ended-rooms.js` is the
+server's half (`POST /admin/rooms`, `POST /admin/end`, and the `/ended` page) and `ended.js` is the half
+in the pages. Both files are the same in every game: change them everywhere or nowhere.
+`node test/ended.js` checks it.
